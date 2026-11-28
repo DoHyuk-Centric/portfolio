@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SiteHeader } from "@/components/site-header";
+import { withBasePath } from "@/lib/base-path";
 
 const pretendard = localFont({
   src: "./fonts/PretendardVariable.woff2",
@@ -26,8 +27,8 @@ export const metadata: Metadata = {
   description: "Personal portfolio site",
   icons: {
     icon: [
-      { url: "/favicon-light.png", media: "(prefers-color-scheme: light)" },
-      { url: "/favicon-dark.png", media: "(prefers-color-scheme: dark)" },
+      { url: withBasePath("/favicon-light.png"), media: "(prefers-color-scheme: light)" },
+      { url: withBasePath("/favicon-dark.png"), media: "(prefers-color-scheme: dark)" },
     ],
   },
 };

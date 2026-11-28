@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/carousel";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
+import { withBasePath } from "@/lib/base-path";
 
 export type CarouselImage = {
   src?: string;
@@ -57,8 +58,8 @@ function CarouselSlide({
   if (image.kind === "video") {
     return (
       <video
-        src={image.src}
-        poster={image.poster}
+        src={image.src && withBasePath(image.src)}
+        poster={image.poster && withBasePath(image.poster)}
         aria-label={image.alt}
         controls
         playsInline

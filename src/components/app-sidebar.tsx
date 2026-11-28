@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderKanban, IdCard, ListTodo, PanelLeftIcon } from "lucide-react";
+import { FolderKanban, IdCard, PanelLeftIcon } from "lucide-react";
 
 import { portfolioSections } from "@/data/portfolio-sections";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -32,7 +32,6 @@ import {
 const navItems = [
   { title: "Profile", url: "/profile", icon: IdCard },
   { title: "Portfolio", url: "/", icon: FolderKanban },
-  { title: "Calendar", url: "/calendar", icon: ListTodo },
 ];
 
 function PortfolioOutlineLink({

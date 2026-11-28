@@ -1,0 +1,53 @@
+# main 브랜치에 push(=PR 머지)되면 정적 사이트를 빌드해 GitHub Pages에 배포한다.
+#
+# 사전 설정: 리포 Settings > Pages > Source를 "GitHub Actions"로 지정한다.
+#           커스텀 도메인 없이 https://dohyuk-centric.github.io/frontend-portfolio/ 에서 서비스된다.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # Actions 탭에서 수동 실행
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Pages 주소에서 base_path를 알아낸다. (커스텀 도메인 없이는 "/frontend-portfolio")
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
