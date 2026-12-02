@@ -1,0 +1,249 @@
+{
+  "slug": "blog",
+  "team": false,
+  "leadTitle": null,
+  "groupsTitle": null,
+  "hero": {
+    "logo": "../assets/blog-logo.svg",
+    "role": "",
+    "ai": 1,
+    "award": "",
+    "period": "2026.01 ~ 2026.03 · 개인",
+    "title": "개인 블로그",
+    "tagline": "React · Vue 없이 Vanilla JS로 만든 기술 블로그",
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/DoHyuk-Centric/myBlog",
+        "primary": true
+      }
+    ],
+    "notice": "",
+    "shot": "../assets/blog-shot.webp",
+    "shotAlt": "개인 블로그 첫 화면, 별이 흐르는 배경과 DoHyuk.dev 헤더",
+    "stats": [],
+    "problem": "프레임워크 없이 Vanilla JS만으로 글쓰기부터 배포까지 되는 블로그를 만들었습니다.",
+    "problemSub": "블록 단위 마크다운 미리보기 라이브러리가 없어, 직접 npm 패키지로 만들어 글쓰기 화면에 붙였습니다."
+  },
+  "leads": [],
+  "groups": [
+    {
+      "title": "글쓰기",
+      "where": "/postCreate · /tempPost",
+      "items": [
+        "marked",
+        "markdown-block-preview",
+        "임시저장 status 0 · 1 · 2",
+        "blob URL 미리보기"
+      ]
+    },
+    {
+      "title": "게시글",
+      "where": "/devLog · /post · /postCorrection",
+      "items": [
+        "Supabase CRUD",
+        "RLS",
+        "작성자 확인 checkPostOwner",
+        "Aside 목차",
+        "페이지 목록"
+      ]
+    },
+    {
+      "title": "로그인 · 프로필",
+      "where": "/login · /profile",
+      "items": [
+        "Supabase Auth",
+        "GitHub · Google OAuth",
+        "getSession 세션 확인",
+        "Storage 프로필 이미지"
+      ]
+    },
+    {
+      "title": "개발 일지 캘린더",
+      "where": "/devLog",
+      "items": [
+        "Supabase Edge Function",
+        "Deno",
+        "공공데이터포털 공휴일 API",
+        "CORS 처리"
+      ]
+    },
+    {
+      "title": "About",
+      "where": "/about",
+      "items": [
+        "Windows XP 데스크탑 재현",
+        "One UI 모바일 목업",
+        "드래그 카드",
+        "실시간 시계",
+        "섹션 컴포넌트화"
+      ]
+    },
+    {
+      "title": "공통 · 빌드",
+      "where": "전체 페이지",
+      "items": [
+        "Vite 멀티 페이지 14개",
+        "Tailwind CSS v4",
+        "ES Modules",
+        "헤더 동적 생성",
+        "다크 모드",
+        "canvas 별 배경"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "title": "발행할 때만 이미지 업로드",
+      "lead": "",
+      "results": [
+        {
+          "v": "blob URL",
+          "k": "작성 중 미리보기"
+        },
+        {
+          "v": "발행 시",
+          "k": "Storage 업로드 · 주소 치환"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "미리보기",
+          "이미지를 고르면 blob URL로 바로 미리보고, 파일은 Map에 보관"
+        ],
+        [
+          "나",
+          "발행",
+          "발행(status 0)일 때만 Storage에 올리고 마크다운 속 blob URL을 공개 주소로 치환"
+        ],
+        [
+          "나",
+          "정리",
+          "치환한 blob URL은 revokeObjectURL로 해제하고 Map에서 삭제"
+        ]
+      ],
+      "file": "replacePreviewImagesToUploadedUrls.js",
+      "code": "const imageRegex = /!\\[([^\\]]*)\\]\\((blob:[^)]+)\\)/g;\n\nfor (const [, alt, previewUrl] of markdown.matchAll(imageRegex)) {\n  const file = imageMap.get(previewUrl);\n  if (!file) continue;\n  const uploadedUrl = await uploadPostImage(file);  // Storage \"Post\"\n  updated = updated.replace(`![${alt}](${previewUrl})`, `![${alt}](${uploadedUrl})`);\n  URL.revokeObjectURL(previewUrl);\n  imageMap.delete(previewUrl);\n}"
+    },
+    {
+      "title": "임시저장과 발행을 한 함수로",
+      "lead": "",
+      "results": [
+        {
+          "v": "0 · 1 · 2",
+          "k": "완료 · 작성중 · 삭제"
+        },
+        {
+          "v": "postId",
+          "k": "같은 글 중복 저장 방지"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "상태 설계",
+          "글 상태를 0 완료 · 1 작성중 · 2 삭제로 나누고, 목록에는 0만 불러오도록 변경"
+        ],
+        [
+          "나",
+          "한 함수로",
+          "임시저장 · 완료 버튼이 같은 저장 함수를 부르고 status 값만 다르게 넘김"
+        ],
+        [
+          "나",
+          "중복 방지",
+          "처음 저장한 글 id를 URL에 남겨 다음 저장부터는 update"
+        ]
+      ],
+      "file": "postCreate.js",
+      "code": "if (postId) {\n  await supabase.from(\"Posts\")\n    .update({ title, content, status: state })\n    .eq(\"id\", postId).eq(\"user_id\", session.user.id);\n  return true;\n}\nconst { data } = await supabase.from(\"Posts\")\n  .insert([{ title, content, user_id, status: state }])\n  .select(\"id\").single();\nurl.searchParams.set(\"id\", data.id);\nhistory.replaceState({}, \"\", url);   // 다음 저장은 update"
+    }
+  ],
+  "troubles": [
+    {
+      "title": "저장 안 된 글이 정상 이동",
+      "steps": [
+        [
+          "문제",
+          "글 작성 후 저장을 누르면 목록으로 정상 이동했지만, 실제로는 DB에 저장되지 않음"
+        ],
+        [
+          "원인",
+          "insert 응답을 기다리지 않고 바로 페이지를 이동해 진행 중이던 요청이 끊김"
+        ],
+        [
+          "해결",
+          "async/await로 insert 응답을 받은 뒤 에러가 없을 때만 이동하도록 순서를 강제"
+        ],
+        [
+          "결과",
+          "임시저장 · 수정 등 DB에 쓰는 모든 곳에 같은 패턴 적용"
+        ]
+      ],
+      "metricLabel": "페이지 이동 시점",
+      "metric": "저장 후",
+      "metricNote": "insert 응답을 받은 뒤에만 이동"
+    },
+    {
+      "title": "새로고침하면 틀리는 로그인 상태",
+      "steps": [
+        [
+          "문제",
+          "새로고침하면 로그인 · 로그아웃 버튼이 실제 상태와 다르게 보임"
+        ],
+        [
+          "원인",
+          "localStorage 플래그에 의존했고, 바꾼 뒤에도 initAuth()를 await 없이 불러 Promise 객체를 세션으로 오판"
+        ],
+        [
+          "해결",
+          "supabase.auth.getSession()으로 실제 세션을 확인하고, 호출부를 async로 바꿔 await initAuth()"
+        ],
+        [
+          "결과",
+          "서버 세션 기준으로 상태를 판단하고, 다른 로그인 체크도 같은 initAuth()를 공유"
+        ]
+      ],
+      "metricLabel": "로그인 상태 기준",
+      "metric": "서버 세션",
+      "metricNote": "localStorage 플래그 → getSession()"
+    },
+    {
+      "title": "배포 환경에서만 깨지는 애니메이션",
+      "steps": [
+        [
+          "문제",
+          "About 배경 애니메이션이 Vite 개발 서버에서는 되지만 배포 빌드에서는 붙지 않음"
+        ],
+        [
+          "원인",
+          "애니메이션 초기화와 대상 DOM을 만드는 헤더가 다른 모듈에 있어, 모듈 실행 순서에 따라 DOM이 없을 수 있었음"
+        ],
+        [
+          "해결",
+          "script 순서 조정은 실패 → 초기화 호출을 mountHeader() 안, DOM 생성 직후로 이동"
+        ],
+        [
+          "결과",
+          "모듈 로드 순서와 무관하게 동작하고, 같은 종류의 배포 전용 버그가 다시 생기지 않음"
+        ]
+      ],
+      "metricLabel": "초기화 위치",
+      "metric": "DOM 직후",
+      "metricNote": "파일 순서 의존 → 같은 함수 안에서 보장"
+    }
+  ],
+  "architecture": {
+    "sub": "프로젝트 아키텍처 · 전체 아키텍처와 화면 흐름도",
+    "flowTitle": "화면 흐름도",
+    "arch": "../diagrams/blog-arch.html",
+    "flow": "../diagrams/blog-flow.html"
+  },
+  "next": {
+    "label": "개인 블로그 v2",
+    "href": "BlogV2Detail.dc.html",
+    "logo": "../assets/blog-v2-logo.webp",
+    "slug": "blog-v2"
+  }
+}

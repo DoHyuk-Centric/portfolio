@@ -1,0 +1,288 @@
+{
+  "slug": "max-portal",
+  "team": true,
+  "leadTitle": "FE",
+  "groupsTitle": null,
+  "hero": {
+    "logo": "../assets/max-portal-logo.png",
+    "role": "FE",
+    "ai": 3,
+    "award": "",
+    "period": "2026.10 ~ 2026.11 · 5인 팀 · 인턴",
+    "title": "MAX Portal",
+    "tagline": "IT Lab AX 교육 운영 업무관리 포털",
+    "links": [],
+    "notice": "",
+    "shot": "../assets/max-portal-shot.webp",
+    "shotAlt": "MAX Portal 담당자 홈, 할 일 목록과 상시 업무",
+    "stats": [],
+    "problem": "교육 과정마다 반복되는 할 일 · 마감 · 업무 문서를 한곳에서 처리할 포털이 필요했습니다.",
+    "problemSub": "할 일 자동 생성기 · 처리 기록 확인판 · 업무 문서 검색기, 클라이언트가 요구한 세 가지 핵심 기능의 웹 화면을 만들었습니다."
+  },
+  "leads": [
+    {
+      "title": "AI 개발 워크플로우",
+      "items": [
+        "팀 공용 프롬프트 · 규칙 문서 7개",
+        "명세 → 테스트 → 목업 → 구현 → 검증",
+        "ADE(herdr) 화면별 병렬 개발"
+      ]
+    },
+    {
+      "title": "CI Local Runner",
+      "items": [
+        "개인 PC로 Local CI 개설",
+        "ARM64 맥북 · Windows 러너",
+        "병렬 3개로 PR 병목 개선"
+      ]
+    },
+    {
+      "title": "팀 문서 검색 봇 「뒤적이」",
+      "items": [
+        "Ollama 로컬 AI 모델",
+        "근거 문서 번호를 단 답변",
+        "Cloudflare 터널 고정 주소"
+      ]
+    },
+    {
+      "title": "클라이언트 핵심 기능",
+      "items": [
+        "할 일 자동 생성기",
+        "처리 기록 확인판",
+        "업무 문서 검색기"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "API 연동 · 상태 관리",
+      "where": "API 명세 기준",
+      "items": [
+        "MSW 목업",
+        "Axios 공통 API",
+        "CSRF 헤더 · 재시도 · 오류 형식",
+        "Zod 응답 검증",
+        "TanStack Query 캐시 · 무효화",
+        "Zustand 전역 상태"
+      ]
+    },
+    {
+      "title": "UI · 공통 컴포넌트",
+      "where": "디자인 시스템",
+      "items": [
+        "React · TypeScript · Vite",
+        "Figma MCP",
+        "다크 · 라이트 모드",
+        "공통 컴포넌트 60여 개",
+        "Tailwind CSS",
+        "Storybook"
+      ]
+    },
+    {
+      "title": "테스트 · 검증",
+      "where": "화면별 · E2E",
+      "items": [
+        "Vitest 화면별 테스트 명세",
+        "단위 테스트",
+        "Playwright E2E",
+        "Chromium · Firefox · WebKit",
+        "모바일 WebKit (iPhone 15)"
+      ]
+    },
+    {
+      "title": "접근성 · 반응형",
+      "where": "WCAG 2.1 AA",
+      "items": [
+        "키보드 조작",
+        "스크린 리더 안내",
+        "포커스 이동",
+        "색상 대비",
+        "320 · 360 · 768 · 1024 · 1440px",
+        "WCAG 1.4.10"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "title": "서버가 받은 뒤에 화면 바꾸기",
+      "lead": "AI 질문에서 보내자마자 대화 화면으로 넘어갔다가, 서버가 개인정보로 막으면 첫 화면으로 되돌아오며 깜빡이던 흐름을 바꿨습니다.",
+      "results": [
+        {
+          "v": "228개",
+          "k": "S16 테스트 · 4개 브라우저 통과"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "구현",
+          "내 말풍선을 먼저 붙이고 거부되면 거두는 낙관적 업데이트로 구현"
+        ],
+        [
+          "나",
+          "거부",
+          "서버가 거부할 수 있는 요청이라 「Zod 검증 → 서버 응답 → 정상일 때만 화면 전환」으로 바꾸고, 기다리는 동안 버튼만 막음"
+        ],
+        [
+          "나",
+          "수정",
+          "AI가 if문으로 짠 질문 검사를 프로젝트 규칙대로 Zod 스키마로 바꿈 (빈 값 → 500자 → 개인정보)"
+        ]
+      ],
+      "file": "questionRules.ts",
+      "code": "const questionSchema = z\n  .string()\n  .trim()\n  .min(1, { error: 'empty', abort: true })\n  .max(MAX_QUESTION_LENGTH, { error: 'tooLong', abort: true })\n  .superRefine(rejectPrivateInfo)   // NLP와 같은 개인정보 정규식\n\n// 보내기: 서버 응답이 정상일 때만 질문과 답을 함께 붙임\nanswer.request(question, { withQuestion: true })"
+    },
+    {
+      "title": "개발 중인 백엔드 대신 합의된 명세로",
+      "lead": "백엔드 dev 브랜치에 아직 없는 필드와 API 때문에 화면이 막히자, 요청을 보내 기다리는 대신 노션 API 명세표를 기준으로 목업과 스키마를 만들었습니다.",
+      "results": [
+        {
+          "v": "M1 ~ M14",
+          "k": "목업 API 테스트 케이스"
+        },
+        {
+          "v": "4개 브라우저",
+          "k": "Chromium · Firefox · WebKit"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "차이 찾기",
+          "dev 백엔드의 할 일 목록에 allowedActions가 없고 역할 전환 API도 없음을 찾아 백엔드 요청 4건 초안을 만듦"
+        ],
+        [
+          "나",
+          "기준 정하기",
+          "요청하지 않고 노션 API 명세표를 기준으로 MSW 목업과 Zod 스키마를 만들기로 함"
+        ],
+        [
+          "AI",
+          "목업 · 테스트",
+          "명세 형식 그대로 응답하는 MSW 핸들러와 목업 API 테스트 M1~M14를 만듦"
+        ]
+      ],
+      "file": "mocks/handlers/task.ts",
+      "code": "// 저장소 한 줄을 API 명세 형식으로 바꿔 응답 (MSW)\nconst toDetail = (task, user) => ({\n  ...task.detail,\n  overdue: isOverdue(task),\n  dueSoon: isDueSoon(task),\n  allowedActions: findAllowedActions(task, user),\n})\n\n// 화면은 같은 Zod 스키마로 응답을 검사\nexport const taskDetailSchema = taskItemSchema.extend({\n  allowedActions: z.array(taskActionSchema),\n})"
+    },
+    {
+      "title": "공통 먼저, 화면은 병렬로",
+      "lead": "남은 화면 4개를 만들 때 겹치는 부품과 API를 먼저 모으고, 화면은 서브에이전트 여러 개에게 동시에 맡겼습니다.",
+      "results": [
+        {
+          "v": "4개 화면",
+          "k": "S12 · S14 · T02 · T06 동시 개발"
+        },
+        {
+          "v": "2 → 1",
+          "k": "영역 목록 캐시 키"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "비교",
+          "서브에이전트가 화면별 준비 상태와 공통 후보를 조사하다 같은 GET /api/areas를 두 캐시 키로 받던 중복을 찾음"
+        ],
+        [
+          "나",
+          "규칙",
+          "공통 컴포넌트 · 공통 API를 끝낸 뒤 화면을 맡기고, 화면 작업은 자기 기능 폴더만 고치며, 테스트는 PR 직전에 한 번"
+        ],
+        [
+          "AI",
+          "병렬 개발",
+          "서브에이전트 4개가 화면 하나씩 맡아 동시에 개발"
+        ]
+      ],
+      "file": "shared/api/areas.ts",
+      "code": "// 할 일 거르기 · 역할 범위 · 할 일 템플릿이 함께 쓰는 영역 목록\n// → shared에 두고 캐시 키 하나로 한 번만 받는다\nexport const AREAS_QUERY_KEY = ['areas'] as const\n\nexport const getAreas = async (options = {}) =>\n  areaListSchema.parse(await apiClient.get('/api/areas', options))"
+    }
+  ],
+  "troubles": [
+    {
+      "title": "배포에서만 문서 뷰어가 열리지 않음",
+      "steps": [
+        [
+          "문제",
+          "E2E에서 문서 뷰어가 「문서를 열 수 없습니다.」로 멈춤 (배포와 같은 nginx 컨테이너)"
+        ],
+        [
+          "원인",
+          "nginx 기본 형식표에 .mjs가 없어 pdf.js 워커가 application/octet-stream으로 나가 브라우저가 실행하지 않음"
+        ],
+        [
+          "해결",
+          "nginx에 .mjs를 text/javascript로 더하고, 이미 1년 캐시된 옛 응답은 워커 주소에 쿼리를 붙여 피함"
+        ],
+        [
+          "결과",
+          "E2E 화면 열기 확인이 PDF 쪽이 실제로 그려졌는지까지 검사"
+        ]
+      ],
+      "metricLabel": "원인이 된 파일 형식",
+      "metric": ".mjs",
+      "metricNote": "octet-stream → text/javascript"
+    },
+    {
+      "title": "할 일 상세 패널에서 입력이 먹지 않음",
+      "steps": [
+        [
+          "문제",
+          "오른쪽 할 일 상세 패널 테스트 116건 중 33건 실패, 패널 안 입력이 먹지 않음"
+        ],
+        [
+          "원인",
+          "끌어서 닫는 서랍 부품(vaul)의 포인터 붙잡기가 입력과 부딪힘"
+        ],
+        [
+          "해결",
+          "shadcn sheet(Radix Dialog)로 바꾸고, 닫은 뒤 포커스가 사라지는 문제도 고침"
+        ],
+        [
+          "결과",
+          "S03 P1~P12 브라우저 4종 통과, Firefox setPointerCapture 오류 0건"
+        ]
+      ],
+      "metricLabel": "실패한 패널 테스트",
+      "metric": "33 → 0",
+      "metricNote": "116건 중 33건 실패 → 모두 통과"
+    },
+    {
+      "title": "첫 화면에서 모든 화면 코드를 받음",
+      "steps": [
+        [
+          "문제",
+          "첫 화면을 열 때 어드민 · 문서 뷰어까지 모든 화면의 JS를 함께 받음"
+        ],
+        [
+          "원인",
+          "어드민 · 과정 · AI 질문 · 문서 뷰어(pdf.js) 화면을 첫 번들에 함께 묶음"
+        ],
+        [
+          "해결",
+          "화면을 들어갈 때 받도록 코드를 나누고, 역할 · 세션이 바뀔 때 이전 캐시를 한 곳에서 비움"
+        ],
+        [
+          "결과",
+          "첫 JS 744KB → 470KB"
+        ]
+      ],
+      "metricLabel": "첫 화면 JS",
+      "metric": "-37%",
+      "metricNote": "744KB → 470KB"
+    }
+  ],
+  "architecture": {
+    "sub": "프로젝트 아키텍처 · 전체 아키텍처와 화면 흐름도",
+    "flowTitle": "화면 흐름도",
+    "arch": "../diagrams/max-portal-arch.html",
+    "flow": "../diagrams/max-portal-flow.html"
+  },
+  "next": {
+    "label": "Kanto",
+    "href": "KantoDetail.dc.html",
+    "logo": "../assets/kanto-logo.png",
+    "slug": "kanto"
+  }
+}

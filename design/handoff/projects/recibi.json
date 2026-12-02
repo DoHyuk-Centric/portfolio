@@ -1,0 +1,276 @@
+{
+  "slug": "recibi",
+  "team": true,
+  "leadTitle": "PM",
+  "groupsTitle": "FE",
+  "hero": {
+    "logo": "../assets/recibi-logo.png",
+    "role": "PM · FE",
+    "ai": 3,
+    "award": "AI 바이브톤 최우수상",
+    "period": "2026.09 · 멋쟁이사자처럼 · 하루 해커톤 · 6인 팀",
+    "title": "레시비",
+    "tagline": "유튜브 레시피 링크로 실제 장보기 가격 기준 재료비를 계산하는 서비스",
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Synergy-AI-Vibe/synergy-mvp",
+        "primary": true
+      }
+    ],
+    "notice": "",
+    "shot": "../assets/recibi-shot.webp",
+    "shotAlt": "레시비 첫 화면, 유튜브 링크를 넣어 원가를 계산하는 입력창",
+    "stats": [],
+    "problem": "유튜브 레시피를 따라 하려 해도 재료를 실제로 사면 얼마가 드는지 알기 어려웠습니다.",
+    "problemSub": "링크 하나로 재료와 분량을 뽑아 장보기 가격 기준 재료비를 계산하고, 사 먹을 때 가격과 비교해 줍니다."
+  },
+  "leads": [
+    {
+      "title": "기획 PoC 검증",
+      "items": [
+        "레시피 URL → 원가 계산 기획",
+        "실데이터 40건 PoC 검증 · 개선"
+      ]
+    },
+    {
+      "title": "추출 정확도",
+      "items": [
+        "폴백 추출: 재료 추출률 20% → 65%",
+        "파서 개선: 재현율 46% → 95%"
+      ]
+    },
+    {
+      "title": "일정 관리",
+      "items": [
+        "시간별 마감 라인",
+        "기획 · 디자인 · 개발 · 배포 계획"
+      ]
+    },
+    {
+      "title": "하네스 엔지니어링",
+      "items": [
+        "화면 설계 → 기능 문서화",
+        "파트별 배분 · AI가 바로 구현"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "링크 분석 · 결과",
+      "where": "/ · /result",
+      "items": [
+        "Next.js 16 App Router",
+        "Route Handler 연동",
+        "sessionStorage 결과 스토어",
+        "useSyncExternalStore",
+        "실패 사유별 안내"
+      ]
+    },
+    {
+      "title": "팬트리 · 북마크",
+      "where": "/pantry · /bookmarks",
+      "items": [
+        "React Context",
+        "로그인 후 돌아오기 (?next=)",
+        "저장 한도 처리"
+      ]
+    },
+    {
+      "title": "공통 UI 컴포넌트",
+      "where": "components/recibi",
+      "items": [
+        "CompareBar",
+        "PriceInput",
+        "TabBar",
+        "Chip · Tag",
+        "Skeleton",
+        "CSS Modules"
+      ]
+    },
+    {
+      "title": "AI 호출 · 가격 추정",
+      "where": "lib/recipe",
+      "items": [
+        "Gemini 키 풀 라운드로빈",
+        "429 quota 즉시 전환",
+        "JSON 스키마 응답",
+        "추정치 중앙값",
+        "DB 매칭 폴백"
+      ]
+    },
+    {
+      "title": "FE · BE 통합",
+      "where": "proxy.ts",
+      "items": [
+        "proxy.ts (Next.js 16)",
+        "@supabase/ssr 세션 갱신",
+        "목업 → 실제 API 교체"
+      ]
+    },
+    {
+      "title": "팀 개발 환경",
+      "where": "저장소 기반",
+      "items": [
+        "FE / BE 폴더 구조",
+        "Husky pre-push",
+        "tsc · next build · vercel build",
+        "Supabase CLI"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "title": "목업으로 화면 먼저, 통합 때 갈아 끼우기",
+      "lead": "하루 해커톤에서 백엔드를 기다리지 않도록 목업 서비스 계층으로 화면을 먼저 만들고, 분석 API가 나오자 목업을 걷어 내고 결과를 세션 스토어로 화면 사이에 넘겼습니다.",
+      "results": [
+        {
+          "v": "6개 화면",
+          "k": "홈 · 결과 · 팬트리 · 북마크 · 로그인 · 탈퇴"
+        },
+        {
+          "v": "목업 → API",
+          "k": "BE/FE 통합 커밋 하나로 교체"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "목업 계층",
+          "lib/services/recibi에 인증 · 북마크 · 팬트리 · 레시피 목업 서비스를 두고 화면은 그 함수만 부르게 함"
+        ],
+        [
+          "나",
+          "통합",
+          "/api/analyze가 상태 없는 엔드포인트라 결과를 sessionStorage 스토어에 넣고 /result로 이동하게 바꾸고 목업 서비스를 지움"
+        ],
+        [
+          "나",
+          "세션",
+          "Next.js 16의 proxy.ts에서 Supabase 세션을 갱신해 북마크 · 탈퇴 화면이 로그인 상태를 읽게 함"
+        ]
+      ],
+      "file": "current-analysis.ts",
+      "code": "// /api/analyze는 상태가 없어 \"레시피 id\"가 없다\n// → 결과를 세션 스토어에 넣고 /result로 이동\nexport function setCurrentAnalysis(data: AnalyzeData) {\n  cached = data;\n  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));\n  listeners.forEach((listener) => listener());\n}\n\nexport function useCurrentAnalysis() {\n  return useSyncExternalStore(subscribe, get, getServerSnapshot);\n}"
+    },
+    {
+      "title": "push 전에 막는 팀 공통 검사",
+      "lead": "6명이 하루 안에 한 저장소에 올리는 만큼, 배포가 깨지는 push를 로컬에서 먼저 막도록 첫 커밋에서 폴더 구조와 Husky 훅을 깔았습니다.",
+      "results": [
+        {
+          "v": "3단계",
+          "k": "tsc → next build → vercel build"
+        },
+        {
+          "v": "npm install",
+          "k": "훅 자동 설치"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "기반",
+          "FE / BE 초기 폴더 구조와 Supabase 설정, 팀원 소개용 API를 첫 커밋으로 정리"
+        ],
+        [
+          "나",
+          "훅",
+          "npm install 때 prepare로 Husky가 깔리고, push마다 타입 체크 · 빌드 · vercel build를 돌림"
+        ],
+        [
+          "나",
+          "문서",
+          "README와 CLAUDE.md에 push 전 검증 순서와 저장소 받는 법을 적어 팀원이 그대로 따라 하게 함"
+        ]
+      ],
+      "file": ".husky/pre-push",
+      "code": "npx tsc --noEmit || exit 1\nnpm run build || exit 1\n\n# 링크가 끝난 프로젝트만 (project.json 기준)\nif [ -f \".vercel/project.json\" ]; then\n  npx vercel pull --yes || exit 1\n  npx vercel build || exit 1\nfi"
+    }
+  ],
+  "troubles": [
+    {
+      "title": "무료 할당량이 바닥나 분석이 멈춤",
+      "steps": [
+        [
+          "문제",
+          "Gemini 무료 티어 일일 할당량(429 quota)에 걸리면 레시피 분석이 실패"
+        ],
+        [
+          "원인",
+          "429를 일시 오류로 보고 같은 키로 백오프 재시도 — 일일 할당량은 기다려도 풀리지 않음"
+        ],
+        [
+          "해결",
+          "여러 사람의 무료 키를 풀로 두고 라운드로빈, quota면 즉시 다음 키로 넘기고 그 키는 24시간 쉬게 함"
+        ],
+        [
+          "결과",
+          "키가 하나뿐이면 예전처럼 동작하고, 잘못된 키는 건너뜀"
+        ]
+      ],
+      "metricLabel": "quota에 걸린 키",
+      "metric": "다음 키",
+      "metricNote": "기다리지 않고 즉시 전환 · 24시간 쉼"
+    },
+    {
+      "title": "매장가 비교 영역이 통째로 접힘",
+      "steps": [
+        [
+          "문제",
+          "조사되지 않은 메뉴는 결과 화면의 「사 먹으면 얼마」 비교 영역이 통째로 접힘"
+        ],
+        [
+          "원인",
+          "store_price 테이블은 20개 카테고리만 조사됐고 그마저 대부분 비어 있어 실제 레시피 제목이 거의 매칭되지 않음"
+        ],
+        [
+          "해결",
+          "Gemini에 2인분 배달 가격을 여러 번 추정하게 해 중앙값을 쓰고, 실패하면 DB 매칭으로 폴백"
+        ],
+        [
+          "결과",
+          "조사 카테고리 밖 메뉴도 추정치로 비교 영역을 보여 줌"
+        ]
+      ],
+      "metricLabel": "매장가 기준",
+      "metric": "중앙값",
+      "metricNote": "여러 추정치의 중앙값으로 분산을 줄임"
+    },
+    {
+      "title": "새로 고침하면 화면이 잘못 튕겨남",
+      "steps": [
+        [
+          "문제",
+          "세션 스토리지 · 로그인 값으로 리다이렉트를 정하는 화면이 새로 고침 때 엉뚱한 곳으로 튕겨남"
+        ],
+        [
+          "원인",
+          "첫 렌더는 서버 스냅샷(값 없음)으로 끝나고 다음 렌더에서야 실제 값이 반영되는데, 그 사이에 리다이렉트를 판단"
+        ],
+        [
+          "해결",
+          "useSyncExternalStore로 하이드레이션이 끝났는지(useHasMounted) 먼저 확인한 뒤에만 리다이렉트"
+        ],
+        [
+          "결과",
+          "분석 결과는 sessionStorage 스토어에서 다시 읽어 새로 고침해도 결과 화면이 유지됨"
+        ]
+      ],
+      "metricLabel": "새로 고침한 결과 화면",
+      "metric": "유지",
+      "metricNote": "하이드레이션 뒤에만 리다이렉트 판단"
+    }
+  ],
+  "architecture": {
+    "sub": "프로젝트 아키텍처 · 전체 아키텍처와 화면 흐름도",
+    "flowTitle": "화면 흐름도",
+    "arch": "../diagrams/recibi-arch.html",
+    "flow": "../diagrams/recibi-flow.html"
+  },
+  "next": {
+    "label": "MAX Portal",
+    "href": "MaxDetail.dc.html",
+    "logo": "../assets/max-portal-logo.png",
+    "slug": "max-portal"
+  }
+}

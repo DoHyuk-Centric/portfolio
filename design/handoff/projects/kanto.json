@@ -1,0 +1,349 @@
+{
+  "slug": "kanto",
+  "team": true,
+  "leadTitle": "Tech Lead",
+  "groupsTitle": null,
+  "hero": {
+    "logo": "../assets/kanto-logo.png",
+    "role": "Tech Lead",
+    "ai": 3,
+    "award": "파이널 프로젝트 대상",
+    "period": "2026.05 ~ 2026.10 · 4인 팀 테크리드",
+    "title": "Kanto",
+    "tagline": "필리핀 거주 한인을 위한 커뮤니티 플랫폼",
+    "links": [
+      {
+        "label": "서비스 보기",
+        "href": "https://kanto-pi.vercel.app",
+        "primary": true
+      },
+      {
+        "label": "관리자 페이지",
+        "href": "https://kanto-pi.vercel.app/admin",
+        "primary": false
+      }
+    ],
+    "notice": "현재 크롤링 봇으로 인해 Vercel 사용량이 급증해 배포가 중단되었습니다. 12/30부터 접속이 가능합니다! ㅠ",
+    "shot": "../assets/kanto-shot.webp",
+    "shotAlt": "Kanto 메인 화면, 통합 검색과 히어로 배너",
+    "stats": [
+      {
+        "value": "다국어",
+        "label": "ko · en · fil"
+      },
+      {
+        "value": "4인",
+        "label": "팀 프로젝트"
+      },
+      {
+        "value": "대상",
+        "label": "파이널 프로젝트"
+      }
+    ],
+    "problem": "필리핀 한인의 거래 · 일자리 · 집 정보가 페이스북 그룹에 흩어져 있었습니다.",
+    "problemSub": "믿고 쓸 전용 플랫폼이 없어, 한곳에서 찾고 채팅으로 바로 연결되는 동네 커뮤니티를 만들었습니다."
+  },
+  "leads": [
+    {
+      "title": "코드 리뷰 · 머지",
+      "items": [
+        "팀 PR 리뷰 · 머지",
+        "리뷰 지적 사항 할당",
+        "완료 추적"
+      ]
+    },
+    {
+      "title": "CI · 배포",
+      "items": [
+        "타입체크 · ESLint · 빌드",
+        "배포 기여 리포트"
+      ]
+    },
+    {
+      "title": "팀 규칙",
+      "items": [
+        "핫픽스 브랜치 규칙",
+        "1인 이상 승인"
+      ]
+    },
+    {
+      "title": "아키텍처 결정",
+      "items": [
+        "로케일 URL · ISR",
+        "채팅 단일 책임 설계"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "실시간 채팅",
+      "where": "채팅 위젯 · 1:1 · 그룹",
+      "items": [
+        "Supabase Realtime",
+        "Server Actions",
+        "Optimistic UI",
+        "Zustand",
+        "React.memo"
+      ]
+    },
+    {
+      "title": "Admin",
+      "where": "/admin 운영 관리",
+      "items": [
+        "Route Handlers (REST)",
+        "관리자 권한 가드",
+        "TanStack Query",
+        "Supabase RLS"
+      ]
+    },
+    {
+      "title": "마이페이지",
+      "where": "/profile",
+      "items": [
+        "KTS 신뢰 점수 설계",
+        "pg_cron 배치 재계산",
+        "PL/pgSQL",
+        "TanStack Query",
+        "Promise.all 병렬 조회",
+        "페이지네이션"
+      ]
+    },
+    {
+      "title": "글쓰기",
+      "where": "구인구직 · 중고거래",
+      "items": [
+        "Server Actions",
+        "Supabase Storage",
+        "browser-image-compression",
+        "Web Worker",
+        "ISR 재검증"
+      ]
+    },
+    {
+      "title": "로그인 보안",
+      "where": "서버 인증 API",
+      "items": [
+        "Route Handler 서버 인증",
+        "슬라이딩 윈도우 rate limit",
+        "Realtime Broadcast",
+        "JWT session_id"
+      ]
+    },
+    {
+      "title": "성능 · SEO · 국제화",
+      "where": "전체 페이지",
+      "items": [
+        "ISR",
+        "next-intl",
+        "generateMetadata",
+        "sitemap · OG Image",
+        "MyMemory API"
+      ]
+    },
+    {
+      "title": "공통 컴포넌트 · 훅",
+      "where": "여러 페이지에서 재사용",
+      "items": [
+        "LikeButton",
+        "EmptyState",
+        "ContentCard",
+        "UnifiedBanner",
+        "PaginationUrl · useUrlParams",
+        "useCarousel",
+        "useClickOutside",
+        "useActiveNotices"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "title": "메시지 전송 상태와 재전송",
+      "lead": "낙관적 UI로 보낸 메시지를 바로 띄우되, 실패한 메시지가 말없이 사라지던 문제를 고쳤습니다. 1초가 넘으면 \"전송 중\", 10초가 넘으면 실패로 보고 버튼 한 번으로 다시 보냅니다.",
+      "results": [
+        {
+          "v": "0.1 · 1 · 10초",
+          "k": "응답 시간 기준 (Nielsen)"
+        },
+        {
+          "v": "1:1 + 그룹",
+          "k": "같은 방식 적용"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "설계 문서 먼저",
+          "\"채팅 메시지 전송 실패 처리 설계\"에 목표·비목표, 응답 없음 ≠ 저장 안 됨 원칙, 상태(sending·failed)를 정함"
+        ],
+        [
+          "AI",
+          "구현",
+          "설계 문서를 넘겨 trackSend 흐름과 재전송·삭제 UI, ko·en·fil 번역 키를 구현"
+        ],
+        [
+          "나",
+          "검토",
+          "실패 확정 전에 서버 저장 여부를 다시 확인하는지, 1:1과 그룹이 같은 규칙인지 검토"
+        ]
+      ],
+      "file": "useSendMessage.ts",
+      "code": "trackSend({\n  send: () => sendMessageAction({ chatId, content }),\n  // 응답이 없어도 저장됐을 수 있어 실패 전에 먼저 확인\n  findSaved: () => findSavedMessageAction({ chatId, content, since }),\n  onSlow:   () => setStatus(tempId, \"sending\"),  // 1초\n  onSaved:  (saved) => replaceTemp(tempId, saved.id),\n  onFailed: () => setStatus(tempId, \"failed\"),   // 10초 → 재전송\n});"
+    },
+    {
+      "title": "채팅 리렌더 줄이기",
+      "lead": "메시지 하나를 보내면 기존 말풍선이 전부 다시 그려지고, 한 글자 입력마다 메시지 목록까지 리렌더되던 문제를 측정으로 찾아 고쳤습니다.",
+      "results": [
+        {
+          "v": "78.6 → 2.8개",
+          "k": "전송 1회당 다시 그린 말풍선"
+        },
+        {
+          "v": "119.6 → 16.2ms",
+          "k": "MessageList 렌더 시간"
+        },
+        {
+          "v": "11.2 → 0회",
+          "k": "입력 중 목록 리렌더"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "측정 코드",
+          "React Profiler 측정 코드를 넣어 전송·입력 시 렌더 횟수와 시간을 콘솔에 요약"
+        ],
+        [
+          "나",
+          "원인 판단",
+          "입력 state가 목록 위에 있고, id 교체 때 key가 바뀌어 말풍선이 재마운트된다는 원인을 확인"
+        ],
+        [
+          "AI",
+          "수정 → 재측정",
+          "MessageItem 분리 + memo, key를 tempId로 고정, 입력 state를 ChatInput으로 이동한 뒤 같은 조건으로 5회 평균 측정, 측정 코드 제거"
+        ]
+      ],
+      "file": "MessageList.tsx",
+      "code": "// 말풍선 하나만 다시 그리도록 분리\nconst MessageItem = memo(function MessageItem(props) { ... });\n\nmessages.map((m) => (\n  // 서버 id로 바뀌어도 key는 그대로 → 재마운트 없음\n  <MessageItem key={m.tempId ?? m.id} msg={m} ... />\n));\n\n// 입력값은 ChatInput 안에서만 → 타이핑해도 목록은 그대로\nconst [input, setInput] = useState(\"\");"
+    },
+    {
+      "title": "채팅 도메인 단일 책임 리팩토링",
+      "lead": "한 파일에 책임이 몰린 채팅 컴포넌트를 감사하고, 우선순위대로 로딩 게이트 · 전용 훅 · 화면 컴포넌트로 나눴습니다.",
+      "results": [
+        {
+          "v": "500줄 · 16책임",
+          "k": "GroupChatRoomBody → 훅 6 + 컴포넌트 4"
+        },
+        {
+          "v": "11 → 5",
+          "k": "위젯 useEffect → 관심사별 훅"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "SRP 감사",
+          "채팅 도메인 전체를 파일별 줄 수·책임 수로 감사하고 1~3순위 작업 계획을 설계 문서로 기록"
+        ],
+        [
+          "AI",
+          "분리",
+          "순위별로 ChatHeader(264줄·8책임), ChatRoom Content(227줄·13책임), GroupChatRoomBody를 훅·컴포넌트로 분리"
+        ],
+        [
+          "나",
+          "경계 검토",
+          "훅 하나가 책임 하나인지, props drilling이 남았는지 검토해 위젯 네비게이션 상태를 zustand로 옮김"
+        ]
+      ],
+      "file": "GroupChatRoom/",
+      "code": "GroupChatRoom/\n├─ index.tsx              로딩 게이트\n├─ _hooks/\n│  ├─ useGroupRoomData     방 정보\n│  ├─ useMemberModeration  강퇴 · 차단\n│  ├─ useRoomRead          읽음 처리\n│  ├─ useGroupMessages     메시지 목록\n│  ├─ useGroupScrollAnchor 스크롤 위치\n│  └─ useGroupSendMessage  전송\n└─ _components/\n   └─ Header · Skeleton · BlockModeModal · Content"
+    }
+  ],
+  "troubles": [
+    {
+      "title": "Storage Egress 한도 초과",
+      "steps": [
+        [
+          "문제",
+          "시연용 봇 계정과 목업 게시글을 대량 등록하다 Supabase Storage Egress 무료 한도를 넘김"
+        ],
+        [
+          "원인",
+          "cacheControl을 지정하지 않아 CDN 캐시가 1시간마다 만료되고 원본에서 다시 전송"
+        ],
+        [
+          "해결",
+          "업로드 전 canvas로 압축(WebP, 미지원 시 JPEG), 대표 이미지에만 priority, 고유 경로 이미지에만 CDN 캐시 1년"
+        ],
+        [
+          "결과",
+          "유료 플랜으로 즉시 복구한 뒤, 같은 조건 재검증에서 하루 전송량 390MB → 64MB"
+        ]
+      ],
+      "metricLabel": "하루 Storage Egress",
+      "metric": "-84%",
+      "metricNote": "390MB → 64MB · 같은 조건 재검증"
+    },
+    {
+      "title": "읽은 채팅의 안 읽음 배지가 남음",
+      "steps": [
+        [
+          "문제",
+          "대화방을 닫거나 목록으로 돌아가도 안 읽음 숫자 배지가 사라지지 않고, 새로고침해도 그대로"
+        ],
+        [
+          "원인",
+          "읽음 처리는 방에 들어갈 때 한 번뿐인데, 머무는 동안 온 메시지가 수신자 카운터를 계속 +1"
+        ],
+        [
+          "해결",
+          "방을 나갈 때(언마운트)도 읽음 처리를 다시 호출하고, 뒤로가기 순간 목록 상태를 낙관적으로 0으로 갱신"
+        ],
+        [
+          "결과",
+          "대화 중 뒤로가기 · 모달 닫기 · 새로고침 모두 배지가 즉시 사라짐"
+        ]
+      ],
+      "metricLabel": "배지가 사라지는 시점",
+      "metric": "즉시",
+      "metricNote": "Realtime 이벤트(수백 ms~수 초)를 기다리지 않음"
+    },
+    {
+      "title": "요청마다 서버가 도는 공개 페이지",
+      "steps": [
+        [
+          "문제",
+          "로그인 여부와 무관한 공개 페이지까지 요청마다 함수가 실행되어 Vercel 사용량이 빠르게 늘어남"
+        ],
+        [
+          "원인",
+          "루트 레이아웃이 세션·공지를 요청마다 읽어 모든 페이지가 동적 렌더링, 언어는 쿠키로만 구분"
+        ],
+        [
+          "해결",
+          "로케일을 URL 경로로 옮기고 루트 레이아웃의 요청별 데이터를 제거, 공개 페이지를 정적/ISR로 전환하고 AI 크롤러 차단"
+        ],
+        [
+          "결과",
+          "/main 1분 · 상세 5분 · 약관 1일 ISR, 사람마다 다른 부분만 클라이언트에서 처리"
+        ]
+      ],
+      "metricLabel": "공개 페이지 렌더링",
+      "metric": "ISR",
+      "metricNote": "요청마다 실행 → 미리 만든 페이지를 캐시에서 응답"
+    }
+  ],
+  "architecture": {
+    "sub": "프로젝트 아키텍처 · 전체 아키텍처와 화면 흐름도",
+    "flowTitle": "화면 흐름도",
+    "arch": "../diagrams/kanto-arch.html",
+    "flow": "../diagrams/kanto-flow.html"
+  },
+  "next": {
+    "label": "Frontie",
+    "href": "FrontieDetail.dc.html",
+    "logo": "../assets/frontie-logo.svg",
+    "slug": "frontie"
+  }
+}

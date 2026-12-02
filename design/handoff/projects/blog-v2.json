@@ -1,0 +1,257 @@
+{
+  "slug": "blog-v2",
+  "team": false,
+  "leadTitle": null,
+  "groupsTitle": null,
+  "hero": {
+    "logo": "../assets/blog-v2-logo.webp",
+    "role": "",
+    "ai": 2,
+    "award": "",
+    "period": "2026.08 ~ 2026.09 · 개인",
+    "title": "개인 블로그 v2",
+    "tagline": "MDX 파일로 쓰고 정적 페이지로 배포하는 Next.js 기술 블로그",
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/DoHyuk-Centric/DoHyuk.dev",
+        "primary": true
+      }
+    ],
+    "notice": "",
+    "shot": "../assets/blog-v2-shot.webp",
+    "shotAlt": "개인 블로그 v2 글 상세 화면, 채팅 렌더링 문제 글",
+    "stats": [],
+    "problem": "서버 · DB · 관리자까지 직접 만든 블로그였지만, 기록용 블로그에 방문자 상호작용은 필요 없었습니다.",
+    "problemSub": "DB와 관리자 기능을 걷어내고, MDX 파일을 빌드 때 읽어 GitHub Pages에 올리는 정적 블로그로 바꿨습니다."
+  },
+  "leads": [],
+  "groups": [
+    {
+      "title": "홈 · 글 목록",
+      "where": "/ · /[year]",
+      "items": [
+        "메이슨리 카드",
+        "대표 글 카드",
+        "연도별 라우팅",
+        "generateStaticParams"
+      ]
+    },
+    {
+      "title": "카테고리",
+      "where": "/category/[category]",
+      "items": [
+        "헤더 드롭다운",
+        "카테고리 필수값 검증",
+        "빌드 실패로 오타 차단"
+      ]
+    },
+    {
+      "title": "글 상세 · MDX",
+      "where": "/[year]/[slug]",
+      "items": [
+        "next-mdx-remote",
+        "remark-gfm",
+        "rehype-pretty-code",
+        "Shiki 언어 목록 고정"
+      ]
+    },
+    {
+      "title": "이미지 파이프라인",
+      "where": "scripts/sync-images",
+      "items": [
+        "sharp",
+        "WebP 변환",
+        "최대 1600px",
+        "커버 이미지 필수",
+        "next/image"
+      ]
+    },
+    {
+      "title": "테스트 · 커밋 검증",
+      "where": ".husky · CI",
+      "items": [
+        "Vitest",
+        "Testing Library",
+        "Playwright 3개 브라우저",
+        "husky pre-commit",
+        "GitHub Actions"
+      ]
+    },
+    {
+      "title": "정적 배포",
+      "where": "GitHub Pages",
+      "items": [
+        "output: 'export'",
+        "basePath",
+        "serve-out 정적 서버",
+        "Pages 배포 워크플로"
+      ]
+    },
+    {
+      "title": "디자인 시스템",
+      "where": "전체 페이지",
+      "items": [
+        "CSS Modules",
+        "디자인 토큰",
+        "Stylelint 하드코딩 금지",
+        "Pretendard",
+        "EmptyState · IconButton"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "title": "DB 블로그를 정적 MDX 블로그로 전환",
+      "lead": "",
+      "results": [
+        {
+          "v": "88개 파일",
+          "k": "관리자 · 방명록 · DB 제거"
+        },
+        {
+          "v": "-2,272줄",
+          "k": "#33 전환 커밋"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "방향 결정",
+          "SQLite + 관리자 CRUD 설계를 방문자 상호작용이 없는 정적 기록용 블로그로 바꾸기로 결정"
+        ],
+        [
+          "AI",
+          "서버 폐기",
+          "apps/server를 지우고 모노레포를 한 앱으로 평탄화"
+        ],
+        [
+          "나",
+          "쿼리 구현",
+          "content/posts의 MDX 프런트매터를 읽는 posts.ts를 만들고 테스트 픽스처 · 단위 테스트 추가"
+        ]
+      ],
+      "file": "src/lib/queries/posts.ts",
+      "code": "function readPost(slug, dir) {\n  const raw = fs.readFileSync(path.join(dir, slug, \"index.mdx\"), \"utf-8\");\n  const { data, content } = parseFrontmatter(raw);\n  // 카테고리가 빠졌거나 오타면 빌드를 멈춰 배포되지 않게\n  if (!isCategory(data.category)) {\n    throw new Error(`[posts] \"${slug}\" has invalid category`);\n  }\n  return { slug, ...data, content, coverImage: findCoverImage(dir, slug) };\n}"
+    },
+    {
+      "title": "커밋할 때 이미지 자동 최적화",
+      "lead": "",
+      "results": [
+        {
+          "v": "WebP · 1600px",
+          "k": "원본 jpg · png 변환"
+        },
+        {
+          "v": "pre-commit",
+          "k": "build → typecheck → test → e2e"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "폴더 규칙",
+          "글 폴더에 index.mdx · cover만 두고 본문 이미지는 images/에 모으는 규칙을 정함"
+        ],
+        [
+          "나",
+          "변환 스크립트",
+          "sharp로 원본을 WebP로 줄이고 원본은 지운 뒤 public으로 복사"
+        ],
+        [
+          "나",
+          "커밋 훅",
+          "dev · build 없이 커밋해도 빠지지 않게 pre-commit에서 변환 결과를 같은 커밋에 포함"
+        ]
+      ],
+      "file": "scripts/sync-images.mjs",
+      "code": "await sharp(rawPath)\n  .resize({ width: 1600, withoutEnlargement: true })\n  .webp({ quality: 80 })\n  .toFile(webpPath);\nfs.unlinkSync(rawPath);   // 원본은 지우고 webp만 남김\n\n# .husky/pre-commit\nnode scripts/sync-images.mjs && git add content/posts &&\npnpm build && pnpm typecheck && pnpm test && pnpm test:e2e"
+    }
+  ],
+  "troubles": [
+    {
+      "title": "GitHub Pages에서 깨지는 본문 이미지",
+      "steps": [
+        [
+          "문제",
+          "도메인 없이 GitHub Pages에 올리자 마크다운으로 넣은 본문 이미지 경로가 깨짐"
+        ],
+        [
+          "원인",
+          "Pages는 /<저장소명> 하위 경로로 배포되는데, 커버만 경로를 처리하고 본문 이미지는 규칙이 없었음"
+        ],
+        [
+          "해결",
+          "NEXT_PUBLIC_BASE_PATH로 basePath를 주입하고, MDX img를 next/image + withBasePath 컴포넌트로 연결"
+        ],
+        [
+          "결과",
+          "본문 이미지도 커버처럼 WebP로 바꿔 동기화하고, 서브 경로에서도 경로가 유지됨"
+        ]
+      ],
+      "metricLabel": "본문 이미지 경로",
+      "metric": "basePath",
+      "metricNote": "도메인 연결 시 빈 값으로 전환"
+    },
+    {
+      "title": "CI에서 타입체크가 실패",
+      "steps": [
+        [
+          "문제",
+          "로컬에서는 통과하던 타입체크가 CI에서 실패"
+        ],
+        [
+          "원인",
+          "Next.js가 빌드할 때 .next/types에 만드는 타입(LayoutProps 등)이 CI에는 아직 없었음"
+        ],
+        [
+          "해결",
+          "타입체크 전에 빌드를 먼저 실행하도록 CI와 pre-commit 순서를 바꿈"
+        ],
+        [
+          "결과",
+          "build → typecheck → 단위 테스트 → E2E 순서로 고정"
+        ]
+      ],
+      "metricLabel": "검증 순서",
+      "metric": "build 먼저",
+      "metricNote": "build → typecheck → test → e2e"
+    },
+    {
+      "title": "캐시 덕에 통과하던 E2E",
+      "steps": [
+        [
+          "문제",
+          "모노레포를 평탄화한 뒤 CI에서 firefox · webkit E2E가 실행 파일을 찾지 못함"
+        ],
+        [
+          "원인",
+          "CI는 chromium만 설치했는데, lockfile 해시 캐시에 3종이 남아 있어 그동안 우연히 통과"
+        ],
+        [
+          "해결",
+          "설치 단계의 브라우저 지정을 없애 playwright.config의 3개 프로젝트와 맞춤"
+        ],
+        [
+          "결과",
+          "요구사항의 3개 브라우저 검증을 캐시와 무관하게 수행"
+        ]
+      ],
+      "metricLabel": "CI E2E 브라우저",
+      "metric": "3종",
+      "metricNote": "chromium · firefox · webkit"
+    }
+  ],
+  "architecture": {
+    "sub": "프로젝트 아키텍처 · 전체 아키텍처와 화면 흐름도",
+    "flowTitle": "화면 흐름도",
+    "arch": "../diagrams/blog-v2-arch.html",
+    "flow": "../diagrams/blog-v2-flow.html"
+  },
+  "next": {
+    "label": "레시비",
+    "href": "RecibiDetail.dc.html",
+    "logo": "../assets/recibi-logo.png",
+    "slug": "recibi"
+  }
+}
