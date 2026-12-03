@@ -1,5 +1,5 @@
-# 김도혁 포트폴리오
+# DoHyuk.dev.portfolio
 
-💻 Portfolio  ·  https://frontend-portfolio-alpha-two.vercel.app/
+웹 개발자 김도혁의 포트폴리오 디자인입니다.
 
-Next.js + Tailwind CSS로 만든 포트폴리오입니다.
+[디자인 보기](https://claude.ai/artifact/Hx86cD8WADcy6dyPv2mg2p)
