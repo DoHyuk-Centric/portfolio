@@ -30,6 +30,8 @@ jobs:
 
       - run: npm ci
 
+      - run: npm run lint
+
       # Pages 주소에서 base_path를 알아낸다. (커스텀 도메인 없이는 "/portfolio")
       - id: pages
         uses: actions/configure-pages@v5

@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { CodeBlock } from "@/components/code-block";
 import { CollapsibleSection } from "@/components/collapsible-section";
 

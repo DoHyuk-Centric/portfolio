@@ -1,0 +1,31 @@
+# PR을 열거나 dev 브랜치에 push하면 린트와 빌드로 코드를 검사한다.
+# (main에 push되면 deploy.yml이 같은 검사를 거친 뒤 GitHub Pages에 배포한다.)
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      # 빌드가 타입 검사와 정적 페이지 생성까지 함께 확인한다.
+      - run: npm run build
