@@ -1,7 +1,7 @@
 # main 브랜치에 push(=PR 머지)되면 정적 사이트를 빌드해 GitHub Pages에 배포한다.
 #
 # 사전 설정: 리포 Settings > Pages > Source를 "GitHub Actions"로 지정한다.
-#           커스텀 도메인 없이 https://dohyuk-centric.github.io/frontend-portfolio/ 에서 서비스된다.
+#           커스텀 도메인 없이 https://dohyuk-centric.github.io/portfolio/ 에서 서비스된다.
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
 
       - run: npm ci
 
-      # Pages 주소에서 base_path를 알아낸다. (커스텀 도메인 없이는 "/frontend-portfolio")
+      # Pages 주소에서 base_path를 알아낸다. (커스텀 도메인 없이는 "/portfolio")
       - id: pages
         uses: actions/configure-pages@v5
 
