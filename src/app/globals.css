@@ -3,6 +3,10 @@
 @import "shadcn/tailwind.css";
 
 @theme inline {
+  /* 포트폴리오 디자인 글꼴 (인계서 5절): 제목 Jua · 본문 SUIT · 코드 JetBrains Mono */
+  --font-suit: var(--font-suit-face), var(--font-sans), -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-jua: var(--font-jua-face), var(--font-suit-face), var(--font-sans), sans-serif;
+  --font-code: var(--font-jetbrains-face), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -44,6 +48,25 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* 포트폴리오 디자인 토큰 (인계서 5절). 화면 너비: dt ≥ 1100 · tb ≥ 720 · 그 아래 mobile */
+@theme {
+  --breakpoint-tb: 45rem;
+  --breakpoint-dt: 68.75rem;
+  --color-paper: #fff7c2;
+  --color-ink: #202020;
+  --color-ink-2: #646464;
+  --color-ink-3: #8d8d8d;
+  --color-ink-4: #b4b4b4;
+  --color-clawd: #d77757;
+  --color-clawd-ink: #a85d44;
+  --color-apricot: #fff1e9;
+  --color-honey: #ffc53d;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 22px 44px -26px rgba(0, 0, 0, 0.25);
+  --shadow-card-warm: 0 2px 4px rgba(0, 0, 0, 0.04), 0 30px 50px -28px rgba(168, 93, 68, 0.45);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 :root {
@@ -90,5 +113,68 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* ==================== 등장 연출: data-play가 켜지면 제자리로 떠오르기 ==================== */
+/* --ry 시작 위치 · --rb 시작 흐림 · --rd 길이 · --rdelay 지연 (요소마다 style로 넘김) */
+@layer components {
+  .reveal {
+    opacity: 0;
+    transform: translateY(var(--ry, 24px));
+    filter: blur(var(--rb, 0px));
+    transition:
+      opacity var(--rd, 0.8s) var(--ease-expo) var(--rdelay, 0s),
+      transform var(--rd, 0.8s) var(--ease-expo) var(--rdelay, 0s),
+      filter var(--rd, 0.8s) var(--ease-expo) var(--rdelay, 0s);
+  }
+  [data-play="true"] .reveal,
+  .reveal[data-play="true"] {
+    opacity: 1;
+    transform: none;
+    filter: blur(0px);
+  }
+
+  /* 상세 페이지 Hero: 페이지가 열리자마자 한 번 떠오름 */
+  .rise {
+    animation: rise 0.9s var(--ease-expo) var(--rdelay, 0s) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--ry, 24px));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      transition: none;
+    }
+    .rise {
+      animation: none;
+    }
+  }
+}
+
+/* 인트로 스크롤 안내: 작은 점이 아래로 흘러내린다 */
+.scroll-cue-dot {
+  animation: scroll-cue 1.6s var(--ease-expo) infinite;
+}
+@keyframes scroll-cue {
+  0% {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-dot {
+    animation: none;
   }
 }

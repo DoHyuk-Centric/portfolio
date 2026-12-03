@@ -1,0 +1,288 @@
+{
+  "slug": "frontie",
+  "team": false,
+  "leadTitle": null,
+  "groupsTitle": null,
+  "hero": {
+    "logo": "../assets/frontie-logo.svg",
+    "role": "",
+    "ai": 2,
+    "award": "",
+    "period": "2026.05 ~ 2026.10 · 개인",
+    "title": "Frontie",
+    "tagline": "최신 프론트엔드도 정확하게 답하는 학습용 AI 채팅",
+    "links": [
+      {
+        "label": "서비스 보기",
+        "href": "https://frontie-topaz.vercel.app",
+        "primary": true
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/DoHyuk-Centric/frontie",
+        "primary": false
+      }
+    ],
+    "notice": "",
+    "shot": "../assets/frontie-shot.webp",
+    "shotAlt": "Frontie 첫 화면, '프론티에게 물어보세요.' 안내와 메시지 입력창",
+    "stats": [],
+    "problem": "일반 AI는 Next.js 16의 middleware → proxy처럼 최근 변경점을 모른 채 옛 방식을 알려 줍니다.",
+    "problemSub": "막 공부를 시작한 개발자가 그 답을 믿지 않도록, 최신 변경점을 알고 답하는 학습용 AI 채팅을 만들었습니다."
+  },
+  "leads": [],
+  "groups": [
+    {
+      "title": "스트리밍 응답",
+      "where": "/api/chat",
+      "items": [
+        "Route Handler",
+        "Gemini REST API",
+        "SSE → NDJSON",
+        "ReadableStream",
+        "AbortController",
+        "사유별 오류 코드"
+      ]
+    },
+    {
+      "title": "최신 기술 변경점",
+      "where": "lib/tech-context",
+      "items": [
+        "시스템 프롬프트 주입",
+        "키워드 매칭",
+        "변경점 135개",
+        "전후 비교 평가 스크립트"
+      ]
+    },
+    {
+      "title": "대화 관리",
+      "where": "/chat/[id] · 사이드 메뉴",
+      "items": [
+        "URL 동적 라우팅",
+        "Zustand persist",
+        "LocalStorage",
+        "대화방별 동시 응답",
+        "이미지 첨부"
+      ]
+    },
+    {
+      "title": "답변 렌더링",
+      "where": "메시지 · 코드 블록",
+      "items": [
+        "React Markdown",
+        "Shiki",
+        "next/dynamic",
+        "remark-gfm",
+        "rehype-raw"
+      ]
+    },
+    {
+      "title": "접근성",
+      "where": "/accessibility · 설정 모달",
+      "items": [
+        "aria-live 알림",
+        "단축키 설정",
+        "숨김 제목 이동",
+        "답변 구성 요약",
+        "Web Audio 알림음"
+      ]
+    },
+    {
+      "title": "성능 · 디자인",
+      "where": "전체 화면",
+      "items": [
+        "React.memo",
+        "useMemo",
+        "Tailwind CSS v4 토큰",
+        "next-themes 다크 모드"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "title": "최신 기술 변경점 주입",
+      "lead": "최근 질문 2개에서 키워드를 찾아 관련 변경점을 최대 10개만 시스템 프롬프트에 넣습니다.",
+      "results": [
+        {
+          "v": "135개",
+          "k": "프레임워크 · 언어 · UI 변경점"
+        },
+        {
+          "v": "최대 10개",
+          "k": "질문당 주입"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "규칙 설계",
+          "\"이전 → 현재\"를 먼저 짚고 바뀐 방식으로 답하게 하는 규칙과, 오탐을 내는 범용 키워드 목록을 정함"
+        ],
+        [
+          "AI",
+          "데이터 · 모듈",
+          "변경점 데이터와 키워드 매칭·주입 모듈, 변경 전후 비교 평가 스크립트를 작성"
+        ],
+        [
+          "나",
+          "검토",
+          "일상적인 질문에 엉뚱한 변경점이 붙지 않는지 키워드 경계와 최소 길이를 조정"
+        ]
+      ],
+      "file": "build-prompt.server.ts",
+      "code": "export function selectTechUpdates(messages) {\n  const text = recentUserText(messages);  // 최근 질문 2개\n  return updates\n    .map((update) => ({ update, score: update.keywords\n      .filter((k) => matchesKeyword(text, k)).length }))\n    .filter(({ score }) => score > 0)\n    .sort((a, b) => b.score - a.score)\n    .slice(0, MAX_INJECTED_UPDATES)          // 10개\n    .map(({ update }) => update);\n}"
+    },
+    {
+      "title": "Frontie 전용 스트림 이벤트",
+      "lead": "Gemini의 SSE를 그대로 넘기지 않고 status · subtitle · text · done · error 이벤트로 바꿔, 응답을 준비하는 상태까지 화면에 보여 줍니다.",
+      "results": [
+        {
+          "v": "done | error",
+          "k": "모든 스트림의 끝"
+        },
+        {
+          "v": "7가지",
+          "k": "실패 사유 코드"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "이벤트 설계",
+          "이벤트 종류와 \"스트림은 항상 done 또는 error로 끝난다\"는 원칙, 사용자 문구는 클라이언트 한 곳에서만 정하기로 함"
+        ],
+        [
+          "AI",
+          "중계 구현",
+          "Gemini SSE 읽기, 생각 요약에서 소제목만 골라 subtitle로 보내기, 종료 사유 판정을 lib/gemini로 구현"
+        ],
+        [
+          "나",
+          "검토",
+          "시간 초과·차단·빈 응답·길이 한도 잘림이 각각 다른 안내로 보이는지 확인"
+        ]
+      ],
+      "file": "relay-gemini.server.ts",
+      "code": "send({ type: \"status\", value: \"thinking\" });\nfor await (const chunk of readGeminiChunks(body)) {\n  if (chunk.blockReason) throw new StreamFailure(\"POLICY_BLOCKED\");\n  if (chunk.thought) sendSubtitle(chunk.thought, send);\n  if (!chunk.text) continue;\n  if (!hasText) send({ type: \"status\", value: \"writing\" });\n  send({ type: \"text\", value: chunk.text });\n}\nsend(judgeOutcome(hasText, finishReason));  // done | error"
+    },
+    {
+      "title": "여러 대화에서 동시에 답변 받기",
+      "lead": "응답 상태를 대화방별 저장소로 나눠, 다른 대화를 보는 동안에도 답변을 받고 끝나면 알림으로 알려 줍니다.",
+      "results": [
+        {
+          "v": "최대 3개",
+          "k": "동시 응답"
+        },
+        {
+          "v": "Alt + N",
+          "k": "알림 온 대화로 이동"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "구조 결정",
+          "응답 상태는 저장하지 않는 streamStore, 대화 기록은 persist하는 chatStore로 나누기로 함"
+        ],
+        [
+          "AI",
+          "분리 · 구현",
+          "Chat의 스트림 처리를 useChatStream과 stream-runner로 옮기고 준비 → 요청 → 수신 → 종료 단계 함수로 나눔"
+        ],
+        [
+          "나",
+          "검토",
+          "보고 있지 않은 대화의 완료 · 실패 알림, 대화 삭제 시 진행 중 응답 정리를 확인"
+        ]
+      ],
+      "file": "stream-runner.client.ts",
+      "code": "if (countRunningStreams() >= MAX_CONCURRENT_STREAMS) { ... }\n\nconst controller = beginRequest(chatId);\nconst { encodedFiles, questionMessages } = await submitQuestion(...);\nstopDelayWatch = watchServerDelay(chatId);   // 5초 지연 안내\nconst body = await requestChat(questionMessages, encodedFiles, controller.signal);\nconst result = await receiveAnswer(body, chatId, questionMessages, stopDelayWatch);\nreturn finishWithAnswer(chatId, result);"
+    }
+  ],
+  "troubles": [
+    {
+      "title": "스크롤하면 스트리밍 응답이 멈춤",
+      "steps": [
+        [
+          "문제",
+          "답변이 스트리밍되는 도중 메시지 영역을 스크롤하면 응답이 멈춘 것처럼 보임"
+        ],
+        [
+          "원인",
+          "Flex 자식의 기본 min-height: auto 때문에 메시지 영역이 줄어들지 못하고, 스크롤이 전체 페이지에 걸림"
+        ],
+        [
+          "해결",
+          "부모에 min-h-0 · overflow-hidden, 메시지 목록에 flex-1 · overflow-y-auto를 주어 스크롤을 메시지 영역으로 제한"
+        ],
+        [
+          "결과",
+          "메시지가 길어져도 채팅 영역 안에서만 스크롤되고 스트리밍 UI가 유지됨"
+        ]
+      ],
+      "metricLabel": "스크롤 담당",
+      "metric": "메시지 영역",
+      "metricNote": "전체 페이지 → 메시지 목록만"
+    },
+    {
+      "title": "끊긴 답변이 정상 완료로 보임",
+      "steps": [
+        [
+          "문제",
+          "시간 초과나 연결 끊김으로 스트림이 중간에 끝나도 정상 완료처럼 처리됨"
+        ],
+        [
+          "원인",
+          "스트림이 어떻게 끝났는지 서버가 알려 주지 않아, 클라이언트는 연결이 닫히면 모두 완료로 봄"
+        ],
+        [
+          "해결",
+          "서버는 모든 종료 경로에서 done 또는 error(사유 코드)를 보내고, 클라이언트는 done 없이 끝나면 실패로 처리"
+        ],
+        [
+          "결과",
+          "시간 초과 · 차단 · 빈 응답 · 요청 과다를 구분해 안내하고, 길이 한도로 잘린 답변은 안내 문구로 표시"
+        ]
+      ],
+      "metricLabel": "실패 사유 구분",
+      "metric": "7가지",
+      "metricNote": "TIMEOUT · POLICY_BLOCKED · EMPTY_RESPONSE 등"
+    },
+    {
+      "title": "Lighthouse 성능 48점",
+      "steps": [
+        [
+          "문제",
+          "Lighthouse 성능 점수가 48점으로 측정됨"
+        ],
+        [
+          "원인",
+          "코드 하이라이터와 마크다운 렌더러가 초기 번들에 포함되고, 메시지가 바뀔 때마다 목록 전체가 다시 그려짐"
+        ],
+        [
+          "해결",
+          "react-syntax-highlighter를 Shiki로 교체해 동적 import, ReactMarkdown · CodeBlock을 next/dynamic으로 분리, MessageItem memo"
+        ],
+        [
+          "결과",
+          "같은 페이지 재측정에서 75점"
+        ]
+      ],
+      "metricLabel": "Lighthouse Performance",
+      "metric": "48 → 75",
+      "metricNote": "번들 분리 · 동적 import · memo"
+    }
+  ],
+  "architecture": {
+    "sub": "프로젝트 아키텍처 · 전체 아키텍처와 화면 흐름도",
+    "flowTitle": "화면 흐름도",
+    "arch": "../diagrams/frontie-arch.html",
+    "flow": "../diagrams/frontie-flow.html"
+  },
+  "next": {
+    "label": "markdown-block-preview",
+    "href": "MbpDetail.dc.html",
+    "logo": "../assets/markdown-block-preview-logo.png",
+    "slug": "markdown-block-preview"
+  }
+}

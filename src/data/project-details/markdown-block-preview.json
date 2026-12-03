@@ -1,0 +1,261 @@
+{
+  "slug": "markdown-block-preview",
+  "team": false,
+  "leadTitle": null,
+  "groupsTitle": null,
+  "hero": {
+    "logo": "../assets/markdown-block-preview-logo.png",
+    "role": "",
+    "ai": 1,
+    "award": "",
+    "period": "2026.03 ~ 2026.07 · npm 패키지",
+    "title": "markdown-block-preview",
+    "tagline": "바뀐 블록만 다시 그리는 마크다운 실시간 미리보기",
+    "links": [
+      {
+        "label": "npm",
+        "href": "https://www.npmjs.com/package/markdown-block-preview",
+        "primary": true
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/DoHyuk-Centric/markdown-block-preview",
+        "primary": false
+      }
+    ],
+    "notice": "",
+    "shot": "../assets/markdown-block-preview-shot.webp",
+    "shotAlt": "전체 교체(Before)와 블록 단위 갱신(After) 비교, 같은 입력에서 새로 만든 요소가 63개에서 7개로 줄어든 모습",
+    "stats": [
+      {
+        "value": "49.5배",
+        "label": "편집 속도 · 8,399줄 문서"
+      },
+      {
+        "value": "1.1ms",
+        "label": "편집 1회당 갱신"
+      },
+      {
+        "value": "v1.1.0",
+        "label": "npm 배포"
+      }
+    ],
+    "problem": "블로그 글쓰기 화면에서 한 글자 칠 때마다 미리보기 전체가 다시 그려져 깜빡였습니다.",
+    "problemSub": "바뀐 블록만 다시 그리는 미리보기를 만들고, 누구나 쓰도록 npm 패키지로 배포했습니다."
+  },
+  "leads": [],
+  "groups": [
+    {
+      "title": "블록 분리",
+      "where": "core/splitMarkdownBlocks",
+      "items": [
+        "빈 줄 기준 분리",
+        "코드 펜스 보존",
+        "순수 함수"
+      ]
+    },
+    {
+      "title": "블록 비교 · 갱신",
+      "where": "core/syncBlockStructure",
+      "items": [
+        "isAppendOnly",
+        "커서 위치 블록 갱신",
+        "구조 변경 fallback"
+      ]
+    },
+    {
+      "title": "DOM 반영",
+      "where": "render/",
+      "items": [
+        "marked",
+        "createElement",
+        "DocumentFragment",
+        "innerHTML 부분 교체"
+      ]
+    },
+    {
+      "title": "공개 API",
+      "where": "setupMarkdownPreview",
+      "items": [
+        "destroy · rerender",
+        "런타임 타입 검사",
+        "breaks 옵션"
+      ]
+    },
+    {
+      "title": "테스트 · CI",
+      "where": "test/ · .github/workflows",
+      "items": [
+        "node --test",
+        "jsdom",
+        "DOM 동일성 검증",
+        "GitHub Actions",
+        "Node 22 · 24"
+      ]
+    },
+    {
+      "title": "배포 · 실측",
+      "where": "npm · myBlog 검토 문서",
+      "items": [
+        "npm v1.1.0",
+        "ES Modules",
+        "package.json 메타데이터",
+        "Playwright 실측"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "title": "바뀐 블록만 다시 그리기",
+      "lead": "입력마다 미리보기 전체를 갈아 끼우지 않고, 블록 배열을 이전과 비교해 필요한 만큼만 DOM을 바꿉니다.",
+      "results": [
+        {
+          "v": "3가지 경로",
+          "k": "같은 수 · 이어 쓰기 · 구조 변경"
+        },
+        {
+          "v": "같은 요소",
+          "k": "안 바뀐 블록은 재생성 없음"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "블록 나누기",
+          "빈 줄을 경계로 나누되, 코드 펜스(```) 안의 빈 줄은 경계로 보지 않음"
+        ],
+        [
+          "나",
+          "구조 비교",
+          "블록 수가 같으면 커서가 있는 블록만, 하나 늘면 끝에 덧붙이고, 그 밖의 변경은 전체 재구성"
+        ],
+        [
+          "나",
+          "DOM 반영",
+          "새 블록은 createElement로 만들고, 전체 재구성은 DocumentFragment로 한 번에 교체"
+        ]
+      ],
+      "file": "core/syncBlockStructure.js",
+      "code": "if (nextBlocks.length === prevBlocks.length) {\n  return { structureChanged: false, prevBlocks };  // 커서 블록만 갱신\n}\n\nif (isAppendOnly(prevBlocks, nextBlocks)) {\n  // 글 끝에 새 문단 → 기존 미리보기는 두고 덧붙이기\n  preview.appendChild(createBlockElement(newBlock, marked));\n  return { structureChanged: true, prevBlocks: nextBlocks };\n}\n\nconst fragment = document.createDocumentFragment();\nnextBlocks.forEach((b) => fragment.appendChild(createBlockElement(b, marked)));\npreview.innerHTML = \"\";\npreview.appendChild(fragment);"
+    },
+    {
+      "title": "React 전환 적합성 실측",
+      "lead": "블로그를 Next.js로 옮기며 이 패키지를 그대로 쓸지, 아이디어만 옮길지 실측으로 판단했습니다.",
+      "results": [
+        {
+          "v": "600~700블록",
+          "k": "전체 교체가 60fps 예산을 넘는 지점"
+        },
+        {
+          "v": "1.11 vs 55.09ms",
+          "k": "편집 1회 · 8,399줄 문서"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "비용 분리",
+          "jsdom에서 파싱과 DOM 반영을 따로 재서 병목이 재파싱이 아니라 DOM 재구성임을 확인"
+        ],
+        [
+          "나",
+          "블록 수별 측정",
+          "Chromium에서 100~1,200블록으로 늘려 가며 전체 교체 방식의 편집당 비용을 측정"
+        ],
+        [
+          "나",
+          "결정",
+          "블로그 규모에선 단순 구현으로 충분해 의존성에서 빼고, 패키지는 독립 오픈소스로 유지"
+        ]
+      ],
+      "file": "React 이식안 (myBlog 검토 문서)",
+      "code": "// 패키지의 순수 함수만 그대로 재사용\nconst Block = memo(function Block({ markdown }) {\n  return <div dangerouslySetInnerHTML={{ __html: marked.parse(markdown) }} />;\n});\n\nconst blocks = useMemo(() => splitMarkdownBlocks(text), [text]);\nblocks.map((block, i) => <Block key={i} markdown={block} />);"
+    }
+  ],
+  "troubles": [
+    {
+      "title": "글자마다 깜빡이는 미리보기",
+      "steps": [
+        [
+          "문제",
+          "블로그 글쓰기 화면에서 한 글자 입력할 때마다 미리보기가 깜빡이고 이미지가 다시 불러와짐"
+        ],
+        [
+          "원인",
+          "입력 이벤트마다 마크다운 전체를 다시 변환해 미리보기 DOM을 통째로 교체"
+        ],
+        [
+          "해결",
+          "빈 줄 기준 블록으로 나눠 이전 블록과 비교하고, 바뀐 블록 · 새 블록만 DOM에 반영"
+        ],
+        [
+          "결과",
+          "8,399줄 문서에서 편집 1회 1.11ms, 전체 교체(55.09ms) 대비 49.5배"
+        ]
+      ],
+      "metricLabel": "편집 1회 비용 · 8,399줄",
+      "metric": "49.5배",
+      "metricNote": "55.09ms → 1.11ms · Chromium 200회 평균"
+    },
+    {
+      "title": "npm에서 작성자가 안 보이는 패키지",
+      "steps": [
+        [
+          "문제",
+          "npm 페이지에 작성자 이름도 GitHub 저장소 링크도 표시되지 않음"
+        ],
+        [
+          "원인",
+          "package.json의 author가 빈 문자열이고 repository · homepage · bugs 필드가 없음"
+        ],
+        [
+          "해결",
+          "작성자와 저장소 · 홈페이지 · 이슈 주소를 package.json에 채움"
+        ],
+        [
+          "결과",
+          "npm에서 누가 만들었는지, 어디서 이슈를 남길지 바로 보임"
+        ]
+      ],
+      "metricLabel": "채운 메타데이터",
+      "metric": "4개",
+      "metricNote": "author · repository · homepage · bugs"
+    },
+    {
+      "title": "README 예제와 실제 export 불일치",
+      "steps": [
+        [
+          "문제",
+          "myBlog README의 BlockPreview 예제를 따라 하면 첫 줄에서 실패"
+        ],
+        [
+          "원인",
+          "실제 export는 setupMarkdownPreview인데, 문서와 코드를 서로 검증하는 장치가 없음"
+        ],
+        [
+          "해결",
+          "README 예제를 그대로 실행하는 jsdom 테스트로 export 목록을 고정하고 CI(Node 22 · 24)에 연결"
+        ],
+        [
+          "결과",
+          "export 이름을 일부러 바꾸면 테스트가 실패하고, 원복하면 9개 모두 통과"
+        ]
+      ],
+      "metricLabel": "공개 API 계약 테스트",
+      "metric": "9 / 9",
+      "metricNote": "이름을 바꾸면 CI에서 바로 실패"
+    }
+  ],
+  "architecture": {
+    "sub": "프로젝트 아키텍처 · 전체 아키텍처와 데이터 흐름",
+    "flowTitle": "데이터 흐름",
+    "arch": "../diagrams/markdown-block-preview-arch.html",
+    "flow": "../diagrams/markdown-block-preview-flow.html"
+  },
+  "next": {
+    "label": "개인 블로그",
+    "href": "BlogDetail.dc.html",
+    "logo": "../assets/blog-logo.svg",
+    "slug": "blog"
+  }
+}
