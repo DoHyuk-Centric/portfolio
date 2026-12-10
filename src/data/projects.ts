@@ -1,5 +1,7 @@
 // Projects 섹션 데이터: AI가 끼어든 정도로 나눈 카테고리와 프로젝트 목록
 
+import { TOOLS } from "./tools";
+
 export type RoleOwner = "me" | "both" | "ai";
 
 export type ProjectKey = "kanto" | "frontie" | "mbp" | "blog" | "blog2" | "recibi" | "max";
@@ -21,12 +23,10 @@ export type ProjectSummary = {
 export type ProjectCategory = {
   key: string;
   name: string;
-  ko: string;
   /** AI 활용도 1~3 */
   level: number;
   /** 이 카테고리를 고르면 캐릭터가 하는 말 */
   say: string;
-  desc: string;
   /** 기획 · 설계 · 구현 · 테스트 · 검토 단계를 누가 했는지 */
   roles: RoleOwner[];
   projects: ProjectKey[];
@@ -101,31 +101,25 @@ export const PROJECT_CATEGORIES: ProjectCategory[] = [
   {
     key: "hand",
     name: "Hand-made",
-    ko: "직접 손으로",
     level: 1,
     say: "저는 질문에만 답했어요!",
-    desc: "코드를 한 줄 한 줄 직접 썼어요. AI는 막힐 때 묻는 검색창 정도였어요.",
     roles: ["me", "me", "me", "me", "me"],
     projects: ["blog", "mbp"],
   },
   {
     key: "pair",
     name: "Pair Coding",
-    ko: "AI와 짝 코딩",
     level: 2,
     say: "함수 하나, 기능 하나 단위로 같이 짰어요!",
-    desc: "코드를 AI와 번갈아 쓰며 만들었어요. 무엇을 만들지와 최종 판단은 제가 했어요.",
     roles: ["me", "me", "both", "both", "me"],
-    projects: ["frontie", "blog2"],
+    projects: ["blog2", "frontie"],
   },
   {
     key: "agent",
     name: "AI-Native",
-    ko: "AI를 지휘해서",
     level: 3,
     say: "페이지 하나, 도메인 하나 단위로 맡겨주셨어요!",
-    desc: "설계와 규칙은 제가 정하고, 구현은 AI 에이전트에게 나눠 맡긴 뒤 결과를 직접 검증했어요.",
-    roles: ["me", "me", "ai", "both", "me"],
+    roles: ["both", "both", "ai", "both", "both"],
     projects: ["kanto", "recibi", "max"],
   },
 ];
@@ -146,4 +140,11 @@ export function tokenWidth(tokens: number | null) {
   const low = Math.log10(1e5);
   const ratio = (Math.log10(Math.max(tokens, 1e5)) - low) / (Math.log10(MAX_TOKENS) - low);
   return Math.max(4, Math.min(100, ratio * 100));
+}
+
+// ==================== 조회: 로고 파일 경로로 목록 아이콘의 바탕색 · 여백 찾기 ====================
+/** 흰색 로고처럼 바탕이 있어야 보이는 로고를 상세 페이지에서도 목록과 같은 타일로 그리기 위해 쓴다 */
+export function findLogoTile(src: string) {
+  const icons = [...Object.values(PROJECTS), ...TOOLS].map((item) => item.icon);
+  return icons.find((icon) => icon.src === src);
 }

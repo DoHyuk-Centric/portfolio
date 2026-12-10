@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { House } from "lucide-react";
 import Link from "next/link";
 
 import { useDrip } from "@/hooks/use-drip";
@@ -10,12 +11,14 @@ import { cn } from "@/lib/utils";
 
 import { PublicImage } from "./public-image";
 
-const LINKS = [
+type HeaderLink = { id: string; label: string };
+
+const MAIN_LINKS: HeaderLink[] = [
   { id: "about", label: "소개" },
   { id: "skills", label: "기술" },
   { id: "projects", label: "프로젝트" },
   { id: "contact", label: "연락하기" },
-] as const;
+];
 
 // 물방울 3개: 알약 아래 가운데에서 늘어나다 끊겨 떨어진다
 const MENU_DROPS: DropSpec[] = [
@@ -25,7 +28,7 @@ const MENU_DROPS: DropSpec[] = [
 ];
 
 type PortfolioHeaderProps = {
-  /** 메인 페이지: 화면 위에 고정하고, 섹션으로 부드럽게 이동하며, 스크롤 진행 막대를 보여 준다 */
+  /** 메인 페이지: 화면 위에 고정하고, 섹션 메뉴와 스크롤 진행 막대를 보여 준다. 상세 페이지는 Home 버튼만 둔다 */
   onMain?: boolean;
 };
 
@@ -62,14 +65,12 @@ function useScrollProgressBar(enabled: boolean) {
 function MenuLink({
   id,
   label,
-  onMain,
   active,
   dripT,
   onPick,
 }: {
   id: string;
   label: string;
-  onMain: boolean;
   active: boolean;
   /** 물방울 진행도. 터지는 중이 아니면 null */
   dripT: number | null;
@@ -107,7 +108,7 @@ function MenuLink({
         ))}
       </span>
       <Link
-        href={onMain ? `#${id}` : `/#${id}`}
+        href={`#${id}`}
         onClick={(event) => onPick(id, event)}
         aria-current={active ? "true" : undefined}
         className={cn(
@@ -123,18 +124,59 @@ function MenuLink({
   );
 }
 
-// ==================== 헤더: 워드마크 · 섹션 메뉴 · 진행 막대 ====================
-export function PortfolioHeader({ onMain = false }: PortfolioHeaderProps) {
+// ==================== 섹션 메뉴: 메인 페이지의 섹션으로 부드럽게 이동하는 알약들 ====================
+function SectionMenu({ links }: { links: HeaderLink[] }) {
   const [active, setActive] = useState("");
   const drip = useDrip();
-  const barRef = useScrollProgressBar(onMain);
 
   const pickLink = (id: string, event: MouseEvent) => {
     setActive(id);
     drip.play(id);
-    // 메인에서는 기본 점프를 막고 부드럽게 이동한다. 상세에서는 링크가 메인의 해당 섹션으로 보낸다.
-    if (onMain && glideTo(id)) event.preventDefault();
+    // 기본 점프를 막고 부드럽게 이동한다
+    if (glideTo(id)) event.preventDefault();
   };
+
+  return (
+    <nav aria-label="섹션" className="ml-auto flex items-center gap-0.5 text-[13px] font-semibold tb:gap-1.5 tb:text-[14px]">
+      <svg aria-hidden="true" width="0" height="0" className="absolute">
+        <defs>
+          <filter id="hd-goo" x="-30%" y="-20%" width="160%" height="160%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b" />
+            <feColorMatrix in="b" mode="matrix" values={GOO_FILTER_VALUES} />
+          </filter>
+        </defs>
+      </svg>
+      {links.map((link) => (
+        <MenuLink
+          key={link.id}
+          id={link.id}
+          label={link.label}
+          active={active === link.id}
+          dripT={drip.burst === link.id ? drip.t : null}
+          onPick={pickLink}
+        />
+      ))}
+    </nav>
+  );
+}
+
+// ==================== 상세 메뉴: 메인으로 돌아가는 Home 아이콘 버튼 하나 ====================
+function HomeButton() {
+  return (
+    <Link
+      href="/"
+      aria-label="Home"
+      title="Home"
+      className="ml-auto inline-flex size-11 flex-none items-center justify-center rounded-full bg-ink text-white transition-colors duration-200 hover:bg-[#3A3A3A]"
+    >
+      <House size={20} strokeWidth={2.2} aria-hidden="true" />
+    </Link>
+  );
+}
+
+// ==================== 헤더: 워드마크 · 메뉴(메인은 섹션, 상세는 Home) · 진행 막대 ====================
+export function PortfolioHeader({ onMain = false }: PortfolioHeaderProps) {
+  const barRef = useScrollProgressBar(onMain);
 
   const goHome = (event: MouseEvent) => {
     if (onMain && glideTo("top")) event.preventDefault();
@@ -163,31 +205,7 @@ export function PortfolioHeader({ onMain = false }: PortfolioHeaderProps) {
           </span>
         </Link>
 
-        <svg aria-hidden="true" width="0" height="0" className="absolute">
-          <defs>
-            <filter id="hd-goo" x="-30%" y="-20%" width="160%" height="160%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b" />
-              <feColorMatrix in="b" mode="matrix" values={GOO_FILTER_VALUES} />
-            </filter>
-          </defs>
-        </svg>
-
-        <nav
-          aria-label="섹션"
-          className="ml-auto flex items-center gap-0.5 text-[13px] font-semibold tb:gap-1.5 tb:text-[14px]"
-        >
-          {LINKS.map((link) => (
-            <MenuLink
-              key={link.id}
-              id={link.id}
-              label={link.label}
-              onMain={onMain}
-              active={active === link.id}
-              dripT={drip.burst === link.id ? drip.t : null}
-              onPick={pickLink}
-            />
-          ))}
-        </nav>
+        {onMain ? <SectionMenu links={MAIN_LINKS} /> : <HomeButton />}
       </div>
       {onMain && <div ref={barRef} aria-hidden="true" className="absolute -bottom-px left-0 h-0.5 w-0 bg-clawd" />}
     </header>

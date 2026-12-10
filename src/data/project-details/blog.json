@@ -10,7 +10,7 @@
     "award": "",
     "period": "2026.01 ~ 2026.03 · 개인",
     "title": "개인 블로그",
-    "tagline": "React · Vue 없이 Vanilla JS로 만든 기술 블로그",
+    "tagline": "프레임워크(React, Vue) 없이 Vanilla JS로 만든 개인용 기술 블로그",
     "links": [
       {
         "label": "GitHub",
@@ -18,84 +18,199 @@
         "primary": true
       }
     ],
-    "notice": "",
+    "notice": "현재는 개인 블로그 v2로 바뀌었고, 라이브 서버는 따로 운영하지 않고 있습니다.",
+    "noticeIcon": "info",
     "shot": "../assets/blog-shot.webp",
     "shotAlt": "개인 블로그 첫 화면, 별이 흐르는 배경과 DoHyuk.dev 헤더",
     "stats": [],
-    "problem": "프레임워크 없이 Vanilla JS만으로 글쓰기부터 배포까지 되는 블로그를 만들었습니다.",
-    "problemSub": "블록 단위 마크다운 미리보기 라이브러리가 없어, 직접 npm 패키지로 만들어 글쓰기 화면에 붙였습니다."
+    "problem": "배운 것을 기록할 나만의 공간이 필요해, 첫 개인 프로젝트로 블로그를 만들었습니다.",
+    "problemSub": "기본기를 익히기 위해 프레임워크 없이 Vanilla JS와 HTML, CSS만으로 만들었습니다.\n서버와 DB는 Supabase(BaaS)에 맡기고, 웹 서비스에서 자주 쓰이는 CRUD, 로그인, 이미지 저장, 다크모드를 중점적으로 학습했습니다."
   },
   "leads": [],
   "groups": [
     {
-      "title": "글쓰기",
-      "where": "/postCreate · /tempPost",
+      "title": "게시글 CRUD · 권한",
+      "items": [
+        "Supabase Database",
+        "RLS"
+      ],
+      "desc": "글을 쓰고 고치고 지우며, 수정 · 삭제는 작성자만 가능"
+    },
+    {
+      "title": "글쓰기 · 임시저장",
       "items": [
         "marked",
-        "markdown-block-preview",
-        "임시저장 status 0 · 1 · 2",
-        "blob URL 미리보기"
-      ]
+        "markdown-block-preview"
+      ],
+      "desc": "마크다운 미리보기를 보며 쓰고, 임시저장한 글을 이어서 작성"
     },
     {
-      "title": "게시글",
-      "where": "/devLog · /post · /postCorrection",
-      "items": [
-        "Supabase CRUD",
-        "RLS",
-        "작성자 확인 checkPostOwner",
-        "Aside 목차",
-        "페이지 목록"
-      ]
-    },
-    {
-      "title": "로그인 · 프로필",
-      "where": "/login · /profile",
+      "title": "로그인 · 세션",
       "items": [
         "Supabase Auth",
-        "GitHub · Google OAuth",
-        "getSession 세션 확인",
-        "Storage 프로필 이미지"
+        "GitHub · Google OAuth"
+      ],
+      "desc": "GitHub · Google 계정으로 로그인하고 세션으로 로그인 상태 확인"
+    },
+    {
+      "title": "이미지 저장",
+      "items": [
+        "Supabase Storage",
+        "Blob URL"
+      ],
+      "desc": "쓰는 동안은 미리보기만 보여 주고, 발행할 때 이미지를 업로드"
+    },
+    {
+      "title": "다크 모드",
+      "items": [
+        "Tailwind CSS",
+        "localStorage"
+      ],
+      "desc": "고른 테마를 기억해 다시 방문해도 유지"
+    }
+  ],
+  "notes": [
+    {
+      "title": "발행전에 이미지를 Storage에 미리 보내는 문제",
+      "shot": {
+        "file": "blog-note-temp-save.webp",
+        "alt": "글쓰기 화면: 왼쪽 편집기에는 이미지가 blob 주소로 들어가 있고 오른쪽 미리보기에 사진이 보인다. 아래에 임시저장과 개시하기 버튼이 있다."
+      },
+      "stages": [
+        {
+          "tab": "설계 실수",
+          "paragraphs": [
+            "발행하지 않은 글의 이미지가 Storage에 남아, 업로드 시점을 발행할 때로 옮겼습니다.",
+            "글을 발행하기 전, 이미지를 고르는 시점에 바로 Supabase Storage에 업로드하도록 구현했습니다. 그런데 사용자가 이미지까지 등록한 뒤에 마음이 바뀌어 발행하지 않으면, 쓰이지 않는 이미지가 Storage에 더미 데이터로 남았습니다.",
+            "처음에는 쓰지 않는 파일을 주기적으로 지우려 했습니다. 하지만 이는 서버에서 처리하는 방식이라, 프론트에서 막을 수단이 필요하다고 판단했습니다. 그래서 작성 중에는 미리보기만 보여 주고, **발행할 때만 업로드하도록 구조를 바꿨습니다**.",
+            "이미지는 더 이상 Storage에 남지 않아 서버 데이터를 아낄 수 있었지만, 임시 보관 시에 이미지가 저장되지 않는 구조가 발생했습니다."
+          ]
+        },
+        {
+          "tab": "AI 활용",
+          "paragraphs": [
+            "작성 중인 이미지를 브라우저에 잠시 보관할 방법을 AI로 조사했고, 구현 비용이 가장 적은, 메모리를 참조하는 브라우저 임시 주소를 선택",
+            "임시저장한 글을 다시 열면 작성 중이던 이미지를 꺼내 올 수 없었습니다. 발행 전에는 이미지를 보관할 저장소가 없어, 작성 중이던 이미지를 불러올 방법이 없었기 때문입니다.",
+            "브라우저에서 이미지를 보관할 방법을 AI로 조사했고, 세 가지를 제안받았습니다.\n1. 문자열 변환: 이미지를 글자로 바꿔 본문에 함께 저장하는 방법. 따로 보관할 곳이 필요 없지만 용량이 늘고 본문이 길어짐\n2. 브라우저 저장소: 브라우저 안의 저장 공간에 파일을 보관하는 방법. 새로 고쳐도 남지만 저장 · 조회 · 정리 코드가 필요\n3. 임시 주소: 메모리에 올라온 파일을 가리키는 주소를 만들어 쓰는 방법. 가볍고 바로 미리볼 수 있지만 페이지를 떠나면 사라짐",
+            "AI의 제안을 듣고 사용자의 브라우저에서 짧은 시간 보관하기로 했습니다. 주로 내가 사용하는 프로젝트라 사진이 사라져도 큰 문제가 아니라고 판단했습니다. 그래서 **구현 비용이 가장 적은 임시 주소 방식을 선택했습니다**.",
+            "지금은 작성 중에는 임시 주소로 미리보기를 보여 주고, 발행할 때만 Storage에 업로드합니다."
+          ]
+        }
       ]
     },
     {
-      "title": "개발 일지 캘린더",
-      "where": "/devLog",
-      "items": [
-        "Supabase Edge Function",
-        "Deno",
-        "공공데이터포털 공휴일 API",
-        "CORS 처리"
+      "title": "로그인 상태를 브라우저 저장 값으로 판단한 문제",
+      "stages": [
+        {
+          "tab": "설계 실수",
+          "paragraphs": [
+            "화면이 먼저 그려지는 문제를 가리려고 로그인 상태를 브라우저에 저장했다가, 그 값이 갱신되지 않아 로그인이 화면에 반영되지 않았습니다.",
+            "로그인 여부는 서버에 물어봐야 알 수 있어, 화면이 먼저 그려진 뒤에야 결과가 나옵니다. 그 사이에 로그인 전 화면이 잠깐 보이는 문제가 있어, 로그인 상태를 브라우저 저장소에 참 · 거짓 값으로 저장해 두고 이 값으로 화면을 나눴습니다.",
+            "입장 페이지를 새로 만든 뒤부터 로그인에 성공해도 화면에는 로그인되지 않은 상태로 나타났습니다. 원인은 로그인 후 돌아오는 입장 페이지에 저장 값을 갱신하는 코드가 빠져 있던 것이었습니다.",
+            "자동 로그아웃 기능이 없어 다시 로그인할 일이 드물었고, 문제를 발견하기까지 오랜 시간이 걸렸습니다.",
+            "저장해 둔 값을 없애고 **실제 로그인 세션을 조회하는 함수로 교체**했으며, 로그인 상태가 필요한 화면이 모두 이 함수를 사용하도록 개선했습니다.",
+            "이번 문제를 통해서 로그인 상태는 따로 저장한 값이 아니라 실제 세션을 기준으로 판단해야 한다는 것을 학습할 수 있었습니다."
+          ]
+        },
+        {
+          "tab": "지금이라면",
+          "paragraphs": [
+            "로그인 기능을 지금 다시 구현한다면 이렇게 하겠습니다.",
+            "브라우저에 로그인 여부를 따로 저장하지 않고, 로그인 토큰을 쿠키에 담아 서버와 브라우저가 같은 세션을 보도록 합니다.\n1. 토큰 보관: 로그인에 성공하면 Supabase가 발급한 접근 토큰과 갱신 토큰을 쿠키에 저장. 쿠키는 요청마다 서버로 함께 전달\n2. 로그인 확인: 모든 요청이 먼저 거치는 서버 관문에서 토큰의 서명을 검증. 로그인이 필요한 페이지에 로그인 없이 들어오면 로그인 페이지로 이동\n3. 토큰 갱신: 토큰이 만료됐거나 곧 만료되면 서버 관문이 새 토큰을 받아 쿠키를 교체\n4. 화면 상태: 브라우저는 로그인 상태가 바뀌는 순간을 구독해 한 곳에 보관. 확인이 끝나기 전에는 로그인 · 로그아웃 버튼을 그리지 않음",
+            "**로그인 상태를 판단하는 기준이 실제 세션 하나**가 되므로, 페이지마다 값을 갱신하는 코드를 넣을 필요가 없습니다."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "href": "https://hyeeoooook.tistory.com/31",
+          "title": "JavaScript에 의한 상태 변경 지연 - CSR/SSR",
+          "date": "2026. 1. 20."
+        },
+        {
+          "href": "https://hyeeoooook.tistory.com/69",
+          "title": "로그인 관련 버그 - 1",
+          "date": "2026. 3. 14."
+        },
+        {
+          "href": "https://hyeeoooook.tistory.com/70",
+          "title": "로그인 관련 버그 - 2",
+          "date": "2026. 3. 14."
+        }
+      ],
+      "diagram": "blog-note-login"
+    },
+    {
+      "title": "기기마다 어긋나는 스크롤 내비게이션",
+      "stages": [
+        {
+          "tab": "트러블슈팅",
+          "paragraphs": [
+            "스크롤한 거리로 현재 섹션을 계산해, 화면 크기에 따라 섹션 표시가 어긋났습니다.",
+            "소개 페이지의 오른쪽에는 막대 여섯 개가 있고, 지금 보고 있는 섹션의 막대가 길어집니다. 처음에는 스크롤한 거리를 각 섹션의 시작 위치와 비교해 현재 섹션을 구했습니다.",
+            "그런데 기기마다 막대가 실제 섹션과 다르게 표시되거나, 같은 섹션이 두 번 잡히는 현상이 발생했습니다.",
+            "콘솔에 높이값을 출력해 기기별 편차를 확인했고, 섹션의 중간 지점을 기준으로 바꿔 봤지만 해결되지 않았습니다. 원인은 섹션의 시작 위치가 모니터 크기와 확대 비율에 따라 달라져, 스크롤한 거리와 비교하는 기준이 기기마다 맞지 않게 되는 것이었습니다.",
+            "좌표 계산을 없애고 **요소가 화면에 보이는 비율을 브라우저가 알려 주는 기능으로 교체**했으며, 절반 이상 보이는 섹션을 현재 섹션으로 판정하도록 개선했습니다.",
+            "이후 섹션 안에 다른 섹션이 겹치면서 다시 어긋났을 때는, 관찰할 대상을 직접 지정해 해결했습니다."
+          ]
+        }
+      ],
+      "shot": {
+        "file": "blog-note-scroll-nav.webp",
+        "alt": "소개 페이지: 화면을 어둡게 하고 오른쪽의 막대 여섯 개를 테두리로 강조했다. 지금 보고 있는 프로젝트 섹션에 해당하는 세 번째 막대가 길게 표시되어 있다."
+      }
+    },
+    {
+      "title": "인증과 DB를 다른 BaaS 서비스로 분리해 배운점",
+      "stages": [
+        {
+          "tab": "배운점",
+          "paragraphs": [
+            "인증은 Firebase, DB는 Supabase로 분리했지만, 연동이 어려워 Supabase로 통합",
+            "팝업 로그인을 쓰려고 인증은 Firebase, DB는 Supabase로 나눠 구성했습니다. 그런데 글의 수정과 삭제가 모든 사용자에게 가능한 상태가 됐습니다. 이를 막으려고 글의 작성자를 Supabase의 사용자와 맞추려 했지만, 두 서비스의 인증 방식과 사용자 ID가 달라 연동이 어려웠습니다.",
+            "두 서비스를 그대로 사용할 수 있는 방법을 검토해봤습니다.\n1. 중간 DB: 두 서비스 사이에 DB를 두고 양쪽의 사용자 ID를 짝지어 비교하는 방법. 서버를 두 번 거쳐야 하고 보안상으로도 느슨해짐\n2. JWT 토큰: 로그인 증명서를 발급해 브라우저에 저장해 두고 쓰는 방법. 보안상 큰 문제가 있고, 사용자가 쿠키를 허용하지 않으면 쓸 수 없음",
+            "두 방법 모두 두 서비스를 계속 함께 써야 해서, 보안상 고려할 것이 늘고 유지보수가 점점 어려워지는 구조라고 판단했습니다.",
+            "글은 외래 키로 작성자를 참조하도록 개선했고, **인증을 Supabase Auth로 통합**했습니다.",
+            "이 경험으로 BaaS를 쓸 때는 한 서비스에 집중해서 개발해야 한다는 것을 배웠습니다."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "href": "https://hyeeoooook.tistory.com/40",
+          "title": "Firebase → Supabase 인증수단 교체",
+          "date": "2026. 2. 8."
+        }
       ]
     },
     {
-      "title": "About",
-      "where": "/about",
-      "items": [
-        "Windows XP 데스크탑 재현",
-        "One UI 모바일 목업",
-        "드래그 카드",
-        "실시간 시계",
-        "섹션 컴포넌트화"
-      ]
-    },
-    {
-      "title": "공통 · 빌드",
-      "where": "전체 페이지",
-      "items": [
-        "Vite 멀티 페이지 14개",
-        "Tailwind CSS v4",
-        "ES Modules",
-        "헤더 동적 생성",
-        "다크 모드",
-        "canvas 별 배경"
+      "title": "비동기 요청을 기다리지 않아 저장되지 않은 글",
+      "stages": [
+        {
+          "tab": "배운점",
+          "paragraphs": [
+            "비동기 함수를 제대로 알지 못해, 저장 요청이 끝나기 전에 페이지를 이동했습니다.",
+            "글을 작성하고 저장 버튼을 누르자 게시글이 저장되지 않는 현상이 발생했고, 간헐적으로 아주 짧은 글만 DB에 저장되었습니다.",
+            "원인은 저장 요청이 끝나기 전에 페이지를 이동한 것이었습니다. 저장은 응답을 기다려야 하는 비동기 작업인데, 이를 모르고 요청 직후에 페이지를 넘겨 요청이 중단되었습니다. 짧은 글은 페이지가 넘어가기 전에 전송이 끝나 저장된 것이었습니다.",
+            "처음에는 페이지 이동 코드를 저장 코드 뒤로 옮겨 해결했습니다. 하지만 이는 코드의 순서만 바꾼 임시방편이라고 판단했습니다.",
+            "저장에 실패할 경우에 에러 상태를 추가하여 실패처리를 구현했고, **저장 결과가 성공하면 페이지를 이전 페이지로 이동하도록 개선**했습니다.",
+            "이번 기능 구현을 통해서 비동기 작업과 실패처리에 대해서 깊게 학습할 수 있었습니다."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "href": "https://hyeeoooook.tistory.com/39",
+          "title": "동기식 vs 비동기식",
+          "date": "2026. 2. 3."
+        }
       ]
     }
   ],
   "stories": [
     {
       "title": "발행할 때만 이미지 업로드",
-      "lead": "",
+      "lead": "이미지를 고르는 즉시 Storage에 올리던 구조를 발행할 때 한 번에 올리는 구조로 바꿨습니다. 발행을 취소하면 쓰이지 않는 이미지가 Storage에 남던 문제를 프론트에서 막기 위해서입니다.",
       "results": [
         {
           "v": "blob URL",
@@ -124,11 +239,11 @@
         ]
       ],
       "file": "replacePreviewImagesToUploadedUrls.js",
-      "code": "const imageRegex = /!\\[([^\\]]*)\\]\\((blob:[^)]+)\\)/g;\n\nfor (const [, alt, previewUrl] of markdown.matchAll(imageRegex)) {\n  const file = imageMap.get(previewUrl);\n  if (!file) continue;\n  const uploadedUrl = await uploadPostImage(file);  // Storage \"Post\"\n  updated = updated.replace(`![${alt}](${previewUrl})`, `![${alt}](${uploadedUrl})`);\n  URL.revokeObjectURL(previewUrl);\n  imageMap.delete(previewUrl);\n}"
+      "code": "const imageRegex = /!\\[([^\\]]*)\\]\\((blob:[^)]+)\\)/g;\n\nconst matches = [...markdown.matchAll(imageRegex)];\nif (matches.length === 0) return markdown;\n\nlet updatedMarkdown = markdown;\n\nfor (const match of matches) {\n  const alt = match[1];\n  const previewUrl = match[2];\n\n  const file = imageMap.get(previewUrl);\n  if (!file) continue;\n\n  const uploadedUrl = await uploadPostImage(file);\n  const oldMarkdown = `![${alt}](${previewUrl})`;\n  const newMarkdown = `![${alt}](${uploadedUrl})`;\n\n  updatedMarkdown = updatedMarkdown.replace(oldMarkdown, newMarkdown);\n\n  URL.revokeObjectURL(previewUrl);\n  imageMap.delete(previewUrl);\n}\n\nreturn updatedMarkdown;"
     },
     {
       "title": "임시저장과 발행을 한 함수로",
-      "lead": "",
+      "lead": "임시저장과 완료 버튼이 같은 저장 함수를 부르고 상태 값만 다르게 넘기도록 만들었습니다. 같은 글이 중복 저장되지 않도록 글 id가 있으면 update, 없으면 insert합니다.",
       "results": [
         {
           "v": "0 · 1 · 2",
@@ -157,83 +272,116 @@
         ]
       ],
       "file": "postCreate.js",
-      "code": "if (postId) {\n  await supabase.from(\"Posts\")\n    .update({ title, content, status: state })\n    .eq(\"id\", postId).eq(\"user_id\", session.user.id);\n  return true;\n}\nconst { data } = await supabase.from(\"Posts\")\n  .insert([{ title, content, user_id, status: state }])\n  .select(\"id\").single();\nurl.searchParams.set(\"id\", data.id);\nhistory.replaceState({}, \"\", url);   // 다음 저장은 update"
-    }
-  ],
-  "troubles": [
-    {
-      "title": "저장 안 된 글이 정상 이동",
-      "steps": [
-        [
-          "문제",
-          "글 작성 후 저장을 누르면 목록으로 정상 이동했지만, 실제로는 DB에 저장되지 않음"
-        ],
-        [
-          "원인",
-          "insert 응답을 기다리지 않고 바로 페이지를 이동해 진행 중이던 요청이 끊김"
-        ],
-        [
-          "해결",
-          "async/await로 insert 응답을 받은 뒤 에러가 없을 때만 이동하도록 순서를 강제"
-        ],
-        [
-          "결과",
-          "임시저장 · 수정 등 DB에 쓰는 모든 곳에 같은 패턴 적용"
-        ]
-      ],
-      "metricLabel": "페이지 이동 시점",
-      "metric": "저장 후",
-      "metricNote": "insert 응답을 받은 뒤에만 이동"
+      "code": "if (postId) {\n  const { error: updateError } = await supabase\n    .from(\"Posts\")\n    .update({\n      title,\n      content: finalContent,\n      status: state,\n    })\n    .eq(\"id\", postId)\n    .eq(\"user_id\", session.user.id);\n  // ...\n  return true;\n}\n\nconst { data, error: insertError } = await supabase\n  .from(\"Posts\")\n  .insert([\n    {\n      title,\n      content: finalContent,\n      user_id: session.user.id,\n      status: state,\n    },\n  ])\n  .select(\"id\")\n  .single();\n// ...\nconst url = new URL(window.location.href);\nurl.searchParams.set(\"id\", data.id);\nhistory.replaceState({}, \"\", url);"
     },
     {
-      "title": "새로고침하면 틀리는 로그인 상태",
-      "steps": [
-        [
-          "문제",
-          "새로고침하면 로그인 · 로그아웃 버튼이 실제 상태와 다르게 보임"
-        ],
-        [
-          "원인",
-          "localStorage 플래그에 의존했고, 바꾼 뒤에도 initAuth()를 await 없이 불러 Promise 객체를 세션으로 오판"
-        ],
-        [
-          "해결",
-          "supabase.auth.getSession()으로 실제 세션을 확인하고, 호출부를 async로 바꿔 await initAuth()"
-        ],
-        [
-          "결과",
-          "서버 세션 기준으로 상태를 판단하고, 다른 로그인 체크도 같은 initAuth()를 공유"
-        ]
+      "title": "작성자만 수정 · 삭제",
+      "lead": "글의 user_id와 로그인한 사용자의 id를 비교하는 checkPostOwner()를 만들어, 수정과 삭제에서 따로 하던 작성자 검사를 한 함수로 모았습니다. 작성자가 아니면 수정 · 삭제 버튼도 숨깁니다.",
+      "results": [
+        {
+          "v": "checkPostOwner",
+          "k": "수정 · 삭제 공통 검사"
+        },
+        {
+          "v": "status 2",
+          "k": "삭제는 상태만 변경"
+        }
       ],
-      "metricLabel": "로그인 상태 기준",
-      "metric": "서버 세션",
-      "metricNote": "localStorage 플래그 → getSession()"
+      "ai": [],
+      "file": "checkPostOwner.js",
+      "code": "export async function checkPostOwner(postId) {\n  if (!postId) {\n    return false;\n  }\n\n  const { data: authData, error: authError } = await supabase.auth.getUser();\n  if (authError || !authData?.user) {\n    return false;\n  }\n\n  const { data: postData, error: postError } = await supabase\n    .from(\"Posts\")\n    .select(\"user_id\")\n    .eq(\"id\", postId);\n  if (postError || !postData || postData.length === 0) {\n    return false;\n  }\n\n  const currentUserId = authData.user.id;\n  const postOwnerId = postData[0].user_id;\n\n  return currentUserId === postOwnerId;\n}"
     },
     {
-      "title": "배포 환경에서만 깨지는 애니메이션",
-      "steps": [
+      "title": "소셜 로그인과 세션 확인",
+      "lead": "GitHub · Google 로그인을 Supabase Auth의 signInWithOAuth로 연결했습니다. 로그인 여부는 getSession()을 조회하는 initAuth() 하나로 확인합니다.",
+      "results": [
+        {
+          "v": "OAuth",
+          "k": "GitHub · Google 로그인"
+        },
+        {
+          "v": "initAuth()",
+          "k": "세션 확인 공통 함수"
+        }
+      ],
+      "ai": [
         [
-          "문제",
-          "About 배경 애니메이션이 Vite 개발 서버에서는 되지만 배포 빌드에서는 붙지 않음"
+          "AI",
+          "페이지 초안",
+          "로그인 · 회원가입 페이지를 시간 절약을 위해 AI로 작성"
         ],
         [
-          "원인",
-          "애니메이션 초기화와 대상 DOM을 만드는 헤더가 다른 모듈에 있어, 모듈 실행 순서에 따라 DOM이 없을 수 있었음"
+          "나",
+          "인증 연동",
+          "Firebase로 구글 · 깃허브 로그인을 붙였다가 Supabase Auth의 signInWithOAuth로 교체"
         ],
         [
-          "해결",
-          "script 순서 조정은 실패 → 초기화 호출을 mountHeader() 안, DOM 생성 직후로 이동"
-        ],
-        [
-          "결과",
-          "모듈 로드 순서와 무관하게 동작하고, 같은 종류의 배포 전용 버그가 다시 생기지 않음"
+          "나",
+          "세션 확인",
+          "localStorage 플래그 대신 getSession()을 조회하는 initAuth()로 변경"
         ]
       ],
-      "metricLabel": "초기화 위치",
-      "metric": "DOM 직후",
-      "metricNote": "파일 순서 의존 → 같은 함수 안에서 보장"
+      "file": "loginState.js",
+      "code": "import { supabase } from \"../../src/supabase.js\";\n\nexport async function initAuth() {\n  const { data , error } = await supabase.auth.getSession();\n\n  if(error){\n    console.error(\"Auth 초기화 실패:\", error.message);\n  }\n\n  return data.session;\n}"
+    },
+    {
+      "title": "다시 와도 유지되는 다크 모드",
+      "lead": "html 요소에 dark 클래스를 붙였다 떼는 방식으로 다크 모드를 만들었습니다. 선택한 테마는 localStorage에 저장해 다음 방문에도 그대로 적용합니다.",
+      "results": [
+        {
+          "v": "dark 클래스",
+          "k": "html 요소에서 토글"
+        },
+        {
+          "v": "localStorage",
+          "k": "theme 값 저장 · 복원"
+        }
+      ],
+      "ai": [],
+      "file": "components/darkmode/darkmodeBtn.js",
+      "code": "document.addEventListener(\"DOMContentLoaded\", () => {\n  const darkmodeBtn = document.getElementById(\"darkmode_btn\");\n  const currentTheme = localStorage.getItem(\"theme\");\n\n  if (currentTheme === \"dark\") {\n    document.documentElement.classList.add(\"dark\");\n    darkmodeBtn.setAttribute(\"aria-pressed\", \"true\");\n  }\n  else{\n    darkmodeBtn.setAttribute(\"aria-pressed\", \"false\");\n  }\n\n  darkmodeBtn.addEventListener(\"click\", () => {\n    const isDark = document.documentElement.classList.toggle(\"dark\");\n    localStorage.setItem(\"theme\", isDark ? \"dark\" : \"light\");\n  });\n});"
+    },
+    {
+      "title": "공휴일 API를 서버 함수로 호출",
+      "lead": "달력에 공휴일을 표시하려고 공공데이터포털 API를 Supabase Edge Function에서 대신 호출합니다. 인증키는 함수의 환경 변수에서 읽고, 브라우저가 부를 수 있도록 CORS 헤더와 OPTIONS 요청을 처리했습니다.",
+      "results": [
+        {
+          "v": "Edge Function",
+          "k": "get-holidays"
+        },
+        {
+          "v": "CORS",
+          "k": "OPTIONS 사전 요청 응답"
+        },
+        {
+          "v": "연 단위",
+          "k": "year로 한 해 공휴일 조회"
+        }
+      ],
+      "ai": [],
+      "file": "supabase/functions/get-holidays/index.ts",
+      "code": "// 1. 허가증(CORS 헤더) 정의\nconst corsHeaders = {\n  \"Access-Control-Allow-Origin\": \"*\", // 모든 도메인에서 접속 허용\n  \"Access-Control-Allow-Methods\": \"POST, GET, OPTIONS\",\n  \"Access-Control-Allow-Headers\":\n    \"authorization, x-client-info, apikey, content-type\",\n};\n\nDeno.serve(async (req) => {\n  // 2. 브라우저가 본 요청 전 보내는 '탐색용 요청(OPTIONS)' 처리\n  if (req.method === \"OPTIONS\") {\n    return new Response(\"ok\", { headers: corsHeaders });\n  }"
+    },
+    {
+      "title": "헤더 한 벌을 모든 페이지에",
+      "lead": "페이지마다 복사해 두던 헤더를 pages/header.html 한 파일로 모으고, Vite의 ?raw import로 문자열로 불러와 body 맨 앞에 넣습니다. 처음에는 fetch로 불러왔다가 같은 날 이 방식으로 바꿨습니다.",
+      "results": [
+        {
+          "v": "header.html",
+          "k": "헤더 마크업 한 파일"
+        },
+        {
+          "v": "+59 / −566줄",
+          "k": "교체 커밋 · 5개 페이지의 헤더 제거"
+        }
+      ],
+      "ai": [],
+      "file": "components/header/innerHeader.js",
+      "code": "import headerHtml from \"../../pages/header.html?raw\";\n\ndocument.body.insertAdjacentHTML(\"afterbegin\", headerHtml);"
     }
   ],
+  "troubles": [],
+  "mistakes": [],
   "architecture": {
     "sub": "프로젝트 아키텍처 · 전체 아키텍처와 화면 흐름도",
     "flowTitle": "화면 흐름도",
@@ -241,9 +389,9 @@
     "flow": "../diagrams/blog-flow.html"
   },
   "next": {
-    "label": "개인 블로그 v2",
-    "href": "BlogV2Detail.dc.html",
-    "logo": "../assets/blog-v2-logo.webp",
-    "slug": "blog-v2"
+    "label": "markdown-block-preview",
+    "href": "MbpDetail.dc.html",
+    "logo": "../assets/markdown-block-preview-logo.png",
+    "slug": "markdown-block-preview"
   }
 }

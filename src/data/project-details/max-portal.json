@@ -55,51 +55,48 @@
   ],
   "groups": [
     {
-      "title": "API 연동 · 상태 관리",
-      "where": "API 명세 기준",
+      "title": "할 일 자동 생성기",
       "items": [
-        "MSW 목업",
-        "Axios 공통 API",
-        "CSRF 헤더 · 재시도 · 오류 형식",
-        "Zod 응답 검증",
-        "TanStack Query 캐시 · 무효화",
-        "Zustand 전역 상태"
-      ]
+        "CSV 파싱 (RFC 4180)",
+        "URL 쿼리 상태"
+      ],
+      "desc": "템플릿과 과정 CSV로 할 일을 자동 생성"
     },
     {
-      "title": "UI · 공통 컴포넌트",
-      "where": "디자인 시스템",
+      "title": "처리 기록 확인판",
       "items": [
-        "React · TypeScript · Vite",
-        "Figma MCP",
-        "다크 · 라이트 모드",
-        "공통 컴포넌트 60여 개",
-        "Tailwind CSS",
-        "Storybook"
-      ]
+        "TanStack Query",
+        "useInfiniteQuery",
+        "shadcn/ui Sheet"
+      ],
+      "desc": "할 일의 처리 이력을 확인하고 일괄 확인"
     },
     {
-      "title": "테스트 · 검증",
-      "where": "화면별 · E2E",
+      "title": "업무 문서 검색기",
       "items": [
-        "Vitest 화면별 테스트 명세",
-        "단위 테스트",
-        "Playwright E2E",
-        "Chromium · Firefox · WebKit",
-        "모바일 WebKit (iPhone 15)"
-      ]
+        "Zod",
+        "pdfjs-dist",
+        "useMutation",
+        "지연 로딩"
+      ],
+      "desc": "질문에 답하고 근거가 된 문서의 해당 쪽을 열기"
     },
     {
-      "title": "접근성 · 반응형",
-      "where": "WCAG 2.1 AA",
+      "title": "어드민",
       "items": [
-        "키보드 조작",
-        "스크린 리더 안내",
-        "포커스 이동",
-        "색상 대비",
-        "320 · 360 · 768 · 1024 · 1440px",
-        "WCAG 1.4.10"
-      ]
+        "역할별 경로 가드",
+        "코드 분할"
+      ],
+      "desc": "사용자 승인과 조직 · 질문 · 감사 로그 관리"
+    },
+    {
+      "title": "로그인 · 세션",
+      "items": [
+        "axios",
+        "CSRF",
+        "401 · 403 공통 처리"
+      ],
+      "desc": "세션 만료와 권한 오류를 한곳에서 처리하고 마지막 역할 기억"
     }
   ],
   "stories": [
@@ -109,7 +106,7 @@
       "results": [
         {
           "v": "228개",
-          "k": "S16 테스트 · 4개 브라우저 통과"
+          "k": "AI 질문 화면 테스트 · 4개 브라우저 통과"
         }
       ],
       "ai": [
@@ -133,37 +130,25 @@
       "code": "const questionSchema = z\n  .string()\n  .trim()\n  .min(1, { error: 'empty', abort: true })\n  .max(MAX_QUESTION_LENGTH, { error: 'tooLong', abort: true })\n  .superRefine(rejectPrivateInfo)   // NLP와 같은 개인정보 정규식\n\n// 보내기: 서버 응답이 정상일 때만 질문과 답을 함께 붙임\nanswer.request(question, { withQuestion: true })"
     },
     {
-      "title": "개발 중인 백엔드 대신 합의된 명세로",
-      "lead": "백엔드 dev 브랜치에 아직 없는 필드와 API 때문에 화면이 막히자, 요청을 보내 기다리는 대신 노션 API 명세표를 기준으로 목업과 스키마를 만들었습니다.",
+      "title": "배포와 같은 환경에서 E2E",
+      "lead": "공용 개발 서버에서 조회만 하던 E2E를, CI가 실행마다 새 DB로 서비스 전체를 띄우고 시드를 넣어 시연 시나리오를 돌린 뒤 통째로 지우는 방식으로 바꿨습니다. 목업 화면 테스트는 모두 통과하던 상태에서 실제 백엔드와 배포 설정에 붙여 결함 3건을 찾았습니다.",
       "results": [
         {
-          "v": "M1 ~ M14",
-          "k": "목업 API 테스트 케이스"
+          "v": "61건",
+          "k": "E2E 모두 통과 · Chromium"
         },
         {
-          "v": "4개 브라우저",
-          "k": "Chromium · Firefox · WebKit"
+          "v": "3건",
+          "k": "목업 테스트가 놓친 결함 발견"
+        },
+        {
+          "v": "0.41초",
+          "k": "할 일 1만 건 목록 첫 화면 · 기준 2초"
         }
       ],
-      "ai": [
-        [
-          "AI",
-          "차이 찾기",
-          "dev 백엔드의 할 일 목록에 allowedActions가 없고 역할 전환 API도 없음을 찾아 백엔드 요청 4건 초안을 만듦"
-        ],
-        [
-          "나",
-          "기준 정하기",
-          "요청하지 않고 노션 API 명세표를 기준으로 MSW 목업과 Zod 스키마를 만들기로 함"
-        ],
-        [
-          "AI",
-          "목업 · 테스트",
-          "명세 형식 그대로 응답하는 MSW 핸들러와 목업 API 테스트 M1~M14를 만듦"
-        ]
-      ],
-      "file": "mocks/handlers/task.ts",
-      "code": "// 저장소 한 줄을 API 명세 형식으로 바꿔 응답 (MSW)\nconst toDetail = (task, user) => ({\n  ...task.detail,\n  overdue: isOverdue(task),\n  dueSoon: isDueSoon(task),\n  allowedActions: findAllowedActions(task, user),\n})\n\n// 화면은 같은 Zod 스키마로 응답을 검사\nexport const taskDetailSchema = taskItemSchema.extend({\n  allowedActions: z.array(taskActionSchema),\n})"
+      "ai": [],
+      "file": "e2e/V.screens.spec.ts",
+      "code": "// ==================== 확인: 문서 뷰어가 PDF 쪽을 실제로 그림 ====================\n\n// 「없음」 확인은 오류가 그려지기 전에 통과해 버릴 수 있어, 뷰어는 쪽 그림(canvas, 「<제목> N쪽」)이 보이는 것을 직접 확인합니다(PdfCurrentPage).\n// 배포 nginx가 pdf.js 워커(.mjs)를 자바스크립트로 보내지 않으면 쪽 대신 「문서를 열 수 없습니다.」가 그려져 여기서 걸립니다(3번째 CI에서 실제로 발견).\nconst expectPdfPageDrawn = async (page: Page) => {\n  await expect(page.getByRole('img', { name: /\\d+쪽$/ }).first()).toBeVisible()\n  await expect(page.getByText('문서를 열 수 없습니다.')).toHaveCount(0)\n}"
     },
     {
       "title": "공통 먼저, 화면은 병렬로",
@@ -171,7 +156,11 @@
       "results": [
         {
           "v": "4개 화면",
-          "k": "S12 · S14 · T02 · T06 동시 개발"
+          "k": "할 일 템플릿 · AI 질문 관리 · 조직 단위 · 시스템 관리 동시 개발"
+        },
+        {
+          "v": "61분 → 18분",
+          "k": "차례로 했을 때의 합 대비 서브에이전트 실행 시간"
         },
         {
           "v": "2 → 1",
@@ -181,22 +170,310 @@
       "ai": [
         [
           "AI",
-          "비교",
-          "서브에이전트가 화면별 준비 상태와 공통 후보를 조사하다 같은 GET /api/areas를 두 캐시 키로 받던 중복을 찾음"
+          "순서표",
+          "백엔드 준비 순서대로 화면을 하나씩 만드는 순서표를 제안"
         ],
         [
           "나",
-          "규칙",
-          "공통 컴포넌트 · 공통 API를 끝낸 뒤 화면을 맡기고, 화면 작업은 자기 기능 폴더만 고치며, 테스트는 PR 직전에 한 번"
+          "방식 바꾸기",
+          "순서가 아니라 「공통 비교 → 공통 작업 → 화면 병렬」로 바꾸고, 화면 작업은 자기 기능 폴더만 고치며 테스트는 PR 직전에 한 번으로 정함"
+        ],
+        [
+          "AI",
+          "비교",
+          "서브에이전트가 화면별 준비 상태와 공통 후보를 조사하다 같은 GET /api/areas를 두 캐시 키로 받던 중복을 찾음"
         ],
         [
           "AI",
           "병렬 개발",
           "서브에이전트 4개가 화면 하나씩 맡아 동시에 개발"
+        ],
+        [
+          "나",
+          "원인 없애기",
+          "테스트 실패 8건 중 7건이 닫히는 애니메이션 때문임을 보고, 테스트마다 기다림을 덧대지 않고 테스트에서 애니메이션을 끄게 함"
         ]
       ],
       "file": "shared/api/areas.ts",
-      "code": "// 할 일 거르기 · 역할 범위 · 할 일 템플릿이 함께 쓰는 영역 목록\n// → shared에 두고 캐시 키 하나로 한 번만 받는다\nexport const AREAS_QUERY_KEY = ['areas'] as const\n\nexport const getAreas = async (options = {}) =>\n  areaListSchema.parse(await apiClient.get('/api/areas', options))"
+      "code": "// 영역 목록(백엔드 GET /api/areas, MasterListController.AreaItem). 할 일 거르기(S05) · 역할 범위(S11) · 할 일 템플릿(S12)이 함께 쓰고,\n// 조직 단위 · 영역 · 사업 관리(T06)가 저장한 뒤 무효화하므로 shared에 둡니다(api 규칙). 캐시 키 하나로 한 번만 받습니다.\nexport const AREAS_QUERY_KEY = ['areas'] as const\n\nexport const areaListSchema = z.array(z.object({ id: z.number(), code: z.string(), name: z.string() }))\n\nexport type AreaOption = z.infer<typeof areaListSchema>[number]\n\n// 활성 영역만 정렬 순서대로 옵니다(백엔드).\nexport const getAreas = async (options: { signal?: AbortSignal } = {}): Promise<AreaOption[]> => {\n  return areaListSchema.parse(await apiClient.get('/api/areas', options))\n}"
+    },
+    {
+      "title": "테스트 명세로 AI 오류 잡기",
+      "lead": "단계마다 승인을 받던 화면 작업을, 멈출 곳과 기록할 곳을 정해 두고 AI가 테스트를 통과할 때까지 스스로 고치는 자동 진행으로 바꿨습니다. AI가 할 일 상세 패널을 끌어서 닫는 서랍 부품으로 만들어 입력이 먹지 않던 문제를, 사람이 보기 전에 테스트가 잡았습니다.",
+      "results": [
+        {
+          "v": "33 → 0",
+          "k": "패널 테스트 실패 · 116건 중"
+        },
+        {
+          "v": "4개 브라우저",
+          "k": "Chromium · Firefox · WebKit · 모바일 WebKit"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "경계 질문",
+          "자동 진행에 필요한 경계(기록 위치, 멈추는 곳, 명세에 없는 결정, 테스트 빈도)를 질문으로 정리"
+        ],
+        [
+          "나",
+          "규칙",
+          "문제와 조치는 기능 문서에 기록, 커밋 · PR 직전에만 멈춤, 명세에 없는 동작은 「자동 결정 · 검토 필요」로 표시, 테스트는 섹션이 끝날 때마다 돌리기로 함"
+        ],
+        [
+          "AI",
+          "구현",
+          "오른쪽 패널을 기존 바텀시트와 같은 서랍 부품(vaul)으로 만듦"
+        ],
+        [
+          "AI",
+          "테스트로 발견",
+          "116건 중 33건 실패를 보고 원인을 vaul의 포인터 붙잡기로 좁혀 shadcn sheet(Radix Dialog)로 바꾸고, 닫은 뒤 포커스가 사라지는 문제도 고침"
+        ],
+        [
+          "나",
+          "거부",
+          "뒤 화면을 막지 않는 패널을 추천받았으나, 처리 중에 뒤 목록을 바꾸지 못하게 뒤 화면을 막는 모달로 정함"
+        ]
+      ],
+      "file": "SidePanel.tsx",
+      "code": "const focusTitle = (event: Event) => {\n  event.preventDefault()\n  returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null\n  titleRef.current?.focus()\n}\n\nconst returnFocus = (event: Event) => {\n  onClosed?.()\n  if (closedOutsideRef.current) {\n    closedOutsideRef.current = false\n    event.preventDefault()\n    return\n  }\n  const target = returnFocusRef.current\n  if (!target?.isConnected) return\n  event.preventDefault()\n  target.focus()\n}\n\nreturn (\n  <Sheet open={open} onOpenChange={onOpenChange}>\n    <SheetContent\n      side=\"right\"\n      onOpenAutoFocus={focusTitle}\n      onCloseAutoFocus={returnFocus}"
+    },
+    {
+      "title": "화면 단위 코드 분할",
+      "lead": "어드민 · 과정 · AI 질문 · 문서 뷰어(pdf.js)까지 첫 번들에 묶여 있던 화면을 들어갈 때 받도록 나누고, 역할 · 세션이 바뀔 때 이전 캐시를 한 곳에서 비웁니다.",
+      "results": [
+        {
+          "v": "-37%",
+          "k": "첫 화면 JS · 744KB → 470KB"
+        }
+      ],
+      "ai": [],
+      "file": "app/lazyPages.ts",
+      "code": "// 모든 화면을 한 파일로 묶으면 첫 화면이 쓰지 않는 코드(어드민 · 문서 뷰어의 PDF 등)까지 받아야 해, 자주 쓰지 않거나 무거운 화면은 따로 받습니다.\n// 홈 · 문서 목록 · 오류 화면은 첫 화면으로 자주 열려 함께 묶습니다. 라우터(router.tsx)가 쓰고, 받는 동안은 AppRoot의 Suspense가 본문만 비웁니다(앱 틀은 그대로).\n// 화면은 이름 있는 export라 React.lazy가 요구하는 default로 바꿔 줍니다. 근거: React lazy, Vite 「Dynamic Import」(코드 나누기)\nexport const AdminAskPage = lazy(() => import('@/pages/AdminAskPage').then((module) => ({ default: module.AdminAskPage })))\nexport const AdminCatalogPage = lazy(() => import('@/pages/AdminCatalogPage').then((module) => ({ default: module.AdminCatalogPage })))\nexport const AdminCourseImportPage = lazy(() => import('@/pages/AdminCourseImportPage').then((module) => ({ default: module.AdminCourseImportPage })))\nexport const AdminCoursesPage = lazy(() => import('@/pages/AdminCoursesPage').then((module) => ({ default: module.AdminCoursesPage })))\nexport const AdminHolidaysPage = lazy(() => import('@/pages/AdminHolidaysPage').then((module) => ({ default: module.AdminHolidaysPage })))\nexport const AdminSystemPage = lazy(() => import('@/pages/AdminSystemPage').then((module) => ({ default: module.AdminSystemPage })))\nexport const AdminTemplatesPage = lazy(() => import('@/pages/AdminTemplatesPage').then((module) => ({ default: module.AdminTemplatesPage })))\nexport const AdminUsersPage = lazy(() => import('@/pages/AdminUsersPage').then((module) => ({ default: module.AdminUsersPage })))\nexport const AskPage = lazy(() => import('@/pages/AskPage').then((module) => ({ default: module.AskPage })))\nexport const CoursePage = lazy(() => import('@/pages/CoursePage').then((module) => ({ default: module.CoursePage })))\nexport const DocumentViewerPage = lazy(() => import('@/pages/DocumentViewerPage').then((module) => ({ default: module.DocumentViewerPage })))"
+    },
+    {
+      "title": "개발 중인 백엔드 대신 합의된 명세로",
+      "lead": "백엔드 dev 브랜치에 아직 없는 필드와 API 때문에 화면이 막히자, 요청을 보내 기다리는 대신 노션 API 명세표를 기준으로 목업과 스키마를 만들었습니다. 이후 리뷰에서 백엔드 구현과 다른 곳은 백엔드에 맞춰 고쳤습니다.",
+      "results": [
+        {
+          "v": "M1 ~ M14",
+          "k": "목업 API 테스트 케이스"
+        },
+        {
+          "v": "4개 브라우저",
+          "k": "Chromium · Firefox · WebKit · 모바일 WebKit"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "차이 찾기",
+          "dev 백엔드의 할 일 목록에 allowedActions가 없고 역할 전환 API도 없음을 찾아 백엔드 요청 4건 초안을 만들고 요청할지 물음"
+        ],
+        [
+          "나",
+          "기준 정하기",
+          "요청하지 않고 노션 API 명세표를 기준으로 MSW 목업과 Zod 스키마를 만들기로 함"
+        ],
+        [
+          "나",
+          "규칙 바꾸기",
+          "남은 화면부터는 이미 구현된 API는 백엔드를 따르고, 백엔드에 없는 API만 명세대로 목업을 만들기로 함"
+        ]
+      ],
+      "file": "mocks/handlers/task.ts",
+      "code": "// ==================== 응답: 저장소 한 줄을 API 명세 형식으로 바꾸기 ====================\n\nconst toDetail = (task: MockTask, user: Me): TaskDetail => {\n  return { ...task.detail, overdue: isOverdue(task), dueSoon: isDueSoon(task), allowedActions: findAllowedActions(task, user) }\n}\n\nconst toItem = (task: MockTask, user: Me) => taskItemSchema.parse(toDetail(task, user))"
+    },
+    {
+      "title": "첫 화면 속도 측정과 개선",
+      "lead": "첫 화면이 느린 원인을 잴 방법이 없어, 느린 4G · CPU 4배 조건에서 빈 캐시로 여러 번 재고 빌드를 번갈아 비교하는 측정 스크립트부터 만들었습니다. 숫자로 확인된 것만 고쳤습니다: 압축 없이 나가던 JS · CSS에 gzip을 켜고, 610KB 한 파일이던 제목 서체를 글자 범위 92개 조각으로 나눴습니다.",
+      "results": [
+        {
+          "v": "11.5초 → 5.9초",
+          "k": "LCP · gzip 전후 · 9회 중앙값"
+        },
+        {
+          "v": "875KB → 355KB",
+          "k": "첫 화면 폰트 전송량"
+        },
+        {
+          "v": "1,411KB → 925KB",
+          "k": "첫 화면 전체 전송량"
+        }
+      ],
+      "ai": [],
+      "file": "frontend/scripts/measure-vitals.mjs",
+      "code": "// ==================== 시작: 빌드마다 서버 띄우고 번갈아 재기 ====================\n\nconst measureVitals = async () => {\n  const options = readOptions()\n  const targets = await Promise.all(\n    options.dirs.map(async (dir) => {\n      const server = await startServer(dir, options.gzip)\n      return { dir, server, url: `http://127.0.0.1:${server.address().port}${options.path}`, runs: [] }\n    }),\n  )\n  const browser = await chromium.launch()\n  const recorded = {}\n  for (let index = 0; index < options.runs; index += 1) {\n    for (const target of targets) target.runs.push(await measureOnce(browser, target.url, { ...options, recorded: options.recordApi && recorded }))\n  }\n  if (options.recordApi) writeFileSync(options.recordApi, JSON.stringify(recorded, null, 1))\n  await browser.close()\n  for (const target of targets) {\n    target.server.close()\n    console.log(JSON.stringify(summarize(target.dir, target.runs, options)))\n  }\n}"
+    },
+    {
+      "title": "CI를 로컬 PC 러너로 전환",
+      "lead": "다른 팀과 같이 쓰는 공용 러너에서 실행 16분에 대기가 50분 걸려, CI를 저장소 전용 러너로 옮겼습니다. 대기 중인 잡 수만큼 일회용 러너를 최대 3개까지 띄우고 잡이 끝나면 0개로 돌아가는 증감기를 만들고, 잡이 러너 PC의 Windows 파일과 프로그램에 닿지 못하게 전용 WSL 배포판 · rootless Docker · sudo 없는 계정으로 격리했습니다.",
+      "results": [
+        {
+          "v": "0 ~ 3개",
+          "k": "대기 잡 수에 맞춘 러너 자동 증감"
+        },
+        {
+          "v": "16분에 50분",
+          "k": "옮기기 전 공용 러너의 실행 대비 대기"
+        },
+        {
+          "v": "8개",
+          "k": "증감기 단위 테스트"
+        }
+      ],
+      "ai": [],
+      "file": "infra/runner/autoscaler.py",
+      "code": "def spawn_count(queued, alive, idle, maximum):\n    \"\"\"새로 띄울 러너 수. 이미 떠서 잡을 기다리는 러너는 대기 잡을 맡을 것으로 봅니다.\"\"\"\n    return max(0, min(maximum - alive, queued - idle))\n\n\ndef expired_idle(instances, now, idle_seconds):\n    \"\"\"대기 잡이 없을 때 정리할, 오래 놀고 있는 러너 이름.\"\"\"\n    return [name for name, item in instances.items()\n            if not item['busy'] and now - item['started'] >= idle_seconds]"
+    },
+    {
+      "title": "PDF 쪽 그림 캐시와 확대",
+      "lead": "문서 뷰어에서 봤던 쪽으로 돌아가거나 전체보기를 켰다 끌 때 다시 그리지 않도록, 다 그린 쪽 그림을 문서마다 한도까지 기억하고 넘으면 오래 안 쓴 것부터 버립니다. 휠 확대는 굴리는 동안 그려 둔 그림을 CSS로만 늘리고, 멈춘 뒤에 그 크기로 한 번 다시 그립니다.",
+      "results": [
+        {
+          "v": "약 96MB",
+          "k": "문서마다 기억하는 쪽 그림 한도"
+        },
+        {
+          "v": "150ms",
+          "k": "확대가 멈춘 뒤 다시 그리기까지"
+        },
+        {
+          "v": "100 ~ 400%",
+          "k": "전체보기 휠 확대 범위"
+        }
+      ],
+      "ai": [],
+      "file": "frontend/src/features/document/utils/pdfPageCache.ts",
+      "code": "// ==================== 한도: 오래 안 쓴 그림부터 버리기 ====================\n\nconst dropOldestOverLimit = (images: PageImages) => {\n  let total = [...images.values()].reduce((sum, image) => sum + toPixels(image), 0)\n  for (const [key, image] of images) {\n    if (total <= MAX_CACHED_PIXELS) return\n    images.delete(key)\n    total -= toPixels(image)\n    releaseImage(image)\n  }\n}\n\n// 버린 그림의 픽셀을 바로 비웁니다. 브라우저(특히 Safari)는 캔버스 메모리를 늦게 돌려줍니다.\n// 버린 그림은 이미 화면 캔버스로 옮겨 그린 것이라 비워도 보이는 그림은 그대로입니다.\nconst releaseImage = (image: HTMLCanvasElement) => {\n  image.width = 0\n  image.height = 0\n}"
+    },
+    {
+      "title": "목업이 아니라 화면이 기억하기",
+      "lead": "「역할도 과정처럼 기억하면 좋겠다」는 요청을 AI가 목업 변경으로 바꿔 이해했습니다. 목업 화면과 테스트에서는 되는 것처럼 보이지만 실제 서버에서는 동작하지 않는 구현이라, 명세에 있는 API만 쓰는 화면 쪽 기억으로 바로잡았습니다.",
+      "results": [
+        {
+          "v": "사용자별",
+          "k": "마지막 역할을 브라우저에 기억"
+        },
+        {
+          "v": "로그인 뒤 1회",
+          "k": "명세의 역할 전환 API로 되돌림"
+        }
+      ],
+      "ai": [
+        [
+          "나",
+          "요청",
+          "담당자 · 리더 역할도 과정처럼 기억하면 좋겠다고 요청. 과정은 화면이 브라우저에 기억하는 방식"
+        ],
+        [
+          "AI",
+          "오해",
+          "요청을 「목업이 역할을 기억하게 하기」로 바꿔 이해해, 목업만 고치고 PR까지 올림. 명세에 없는 서버 동작이라 실제 서버에서는 기억되지 않는 구현"
+        ],
+        [
+          "나",
+          "수정",
+          "서버는 역할을 기억하지 않는다고 바로잡음. 목업은 명세대로 되돌리고, 역할은 화면이 사용자별로 기억했다가 로그인 뒤 명세의 API로 되돌리기로 함"
+        ]
+      ],
+      "file": "frontend/src/shared/stores/lastRoleStore.ts",
+      "code": "// 사용자가 마지막으로 고른 역할. API 명세상 서버는 역할을 다음 로그인까지 기억하지 않아(로그인하면 기본 역할로 시작),\n// 현재 과정(currentCourseStore)처럼 화면이 브라우저(localStorage)에 기억했다가 로그인 뒤 PUT /api/me/active-role로 되돌립니다.\n// 사용자마다 역할 코드 하나를 기억합니다(같은 PC의 다른 사용자와 섞이지 않음). 그 역할을 아직 가졌는지는 쓰는 쪽이 내 정보와 맞춰 봅니다.\n// shared는 기능(auth)의 타입을 모르므로 역할 코드는 문자열로 둡니다. 근거: Zustand persist 미들웨어\ntype LastRoleState = {\n  roleByUser: Record<string, string>\n  remember: (userId: number, role: string) => void\n}\n\nconst STORAGE_KEY = 'portal.last-role'\n\nexport const useLastRoleStore = create<LastRoleState>()(\n  persist(\n    (set) => ({\n      roleByUser: {},\n      remember: (userId, role) =>\n        set((state) => (state.roleByUser[userId] === role ? state : { roleByUser: { ...state.roleByUser, [userId]: role } })),\n    }),\n    { name: STORAGE_KEY, storage: createJSONStorage(() => localStorage), partialize: (state) => ({ roleByUser: state.roleByUser }) },\n  ),\n)"
+    },
+    {
+      "title": "디자인 값은 Figma 변수에서",
+      "lead": "색 · 서체 값을 시안 이미지와 서체 표에서 눈으로 재서 넣다 보니 임시값이 남아 있었습니다. Figma MCP로 변수를 직접 읽어 코드 토큰과 맞추고, 디자인 값을 누가 정하는지도 함께 정했습니다.",
+      "results": [
+        {
+          "v": "7곳",
+          "k": "Figma MCP로 변수를 읽은 화면"
+        },
+        {
+          "v": "672건",
+          "k": "공통 컴포넌트 테스트 통과"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "비교",
+          "Figma MCP로 화면 7곳의 변수를 읽어 코드 토큰과 비교. 이름만 다른 것, 값이 다른 것, 한쪽에만 있는 것으로 나눔"
+        ],
+        [
+          "나",
+          "채택",
+          "코드의 변수 이름을 Figma 이름 그대로 바꾸기로 함"
+        ],
+        [
+          "AI",
+          "차이 찾기",
+          "서체 표와 달리 Figma 변수에서는 본문이 Pretendard이고, 제목 서체가 SUITE가 아니라 SUIT임을 찾음"
+        ],
+        [
+          "나",
+          "기준 정하기",
+          "Figma가 맞다고 정해 SUIT 공식 파일로 바꾸고 본문은 Pretendard로 되돌림"
+        ],
+        [
+          "AI",
+          "제안",
+          "입력칸 테두리 대비가 약 1.9:1로 WCAG 1.4.11(3:1)에 못 미친다며 입력칸만 다른 색을 쓰자고 추천"
+        ],
+        [
+          "나",
+          "거부",
+          "디자인 값은 Figma를 그대로 따르기로 하고, 결정을 코드 주석에 남김"
+        ]
+      ],
+      "file": "frontend/src/index.css",
+      "code": "    --border: var(--border-hover);\n    /* 입력칸 테두리도 Figma Border/Default를 따릅니다. Dark에서 배경 대비가 약 1.9:1로 WCAG 1.4.11(3:1)에 못 미치지만,\n       디자인 값은 Figma를 그대로 따르기로 했습니다(11/18 사용자 결정). */\n    --input: var(--border-default);\n    --ring: var(--border-attention-emphasis);"
+    },
+    {
+      "title": "기능 간 import를 lint로 막기",
+      "lead": "폴더 의존 방향(app · pages → features → shared)을 문서로만 두지 않고 lint 규칙으로 검사합니다. AI가 역할 전환 기능에서 로그인 기능의 스키마를 import하게 만든 것을 이 규칙이 잡았습니다.",
+      "results": [
+        {
+          "v": "features → shared",
+          "k": "기능끼리는 import 금지 · lint 오류"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "구현",
+          "역할 전환을 별도 기능 폴더로 두면서, 그 폴더가 로그인 기능의 내 정보 스키마를 import하게 만듦"
+        ],
+        [
+          "나",
+          "수정",
+          "lint의 no-restricted-imports 규칙으로 잡아, 역할 전환 코드를 내 정보 형식을 가진 로그인 기능 쪽으로 옮김"
+        ]
+      ],
+      "file": "frontend/eslint.config.js",
+      "code": "// ==================== 의존 방향: app·pages → features → shared ====================\n\nconst FEATURES = readdirSync(new URL('./src/features', import.meta.url), { withFileTypes: true })\n  .filter((entry) => entry.isDirectory())\n  .map((entry) => entry.name)\n\nconst restrict = (groups, message) => {\n  return ['error', { patterns: groups.map((group) => ({ group, message })) }]\n}\n\nconst featureOnly = (feature) => {\n  const others = FEATURES.filter((name) => name !== feature).flatMap((name) => [`@/features/${name}`, `@/features/${name}/**`])\n  return {\n    files: [`src/features/${feature}/**/*.{ts,tsx}`],\n    rules: {\n      'no-restricted-imports': restrict(\n        [['@/app', '@/app/**', '@/pages', '@/pages/**'], ...(others.length > 0 ? [others] : [])],\n        '기능은 app·pages와 다른 기능을 import하지 않습니다. 함께 쓰는 것은 src/shared에 둡니다 (docs/구조.md).',\n      ),\n    },\n  }\n}"
+    },
+    {
+      "title": "보내기 전에 화면에서 CSV 점검",
+      "lead": "과정 CSV를 고르면 서버로 보내기 전에 화면에서 먼저 점검합니다. 문제가 있으면 고칠 줄을 보여 주고 보내지 않습니다. 백엔드가 미리보기를 받을 때마다 가져오기 기록을 남겨, 파일은 「미리보기」를 누를 때만 보냅니다. 별도 라이브러리 없이 따옴표 · 칸 안 쉼표 · 줄바꿈을 RFC 4180대로 읽습니다.",
+      "results": [
+        {
+          "v": "6가지",
+          "k": "필수 값 · 날짜 형식 · 기간 · 정원 · 이메일 · 키 중복 점검"
+        },
+        {
+          "v": "71ms",
+          "k": "1MB(약 9,500줄) 점검 · PC"
+        },
+        {
+          "v": "388ms",
+          "k": "같은 파일 · CPU 4배 조건"
+        }
+      ],
+      "ai": [],
+      "file": "frontend/src/features/course/utils/courseCsvCheck.ts",
+      "code": "  for (let index = 0; index < text.length; index += 1) {\n    const char = text[index]\n    if (quoted) {\n      if (char === '\"' && text[index + 1] === '\"') {\n        cell += '\"'\n        index += 1\n      } else if (char === '\"') quoted = false\n      else {\n        if (char === '\\n') lineNo += 1\n        cell += char\n      }\n    } else if (char === '\"') quoted = true\n    else if (char === ',') endCell()\n    else if (char === '\\n' || char === '\\r') {\n      if (char === '\\r' && text[index + 1] === '\\n') index += 1\n      lineNo += 1\n      endLine()\n    } else cell += char\n  }\n  if (cell !== '' || cells.length > 0) endLine()\n  return lines\n}"
     }
   ],
   "troubles": [
@@ -204,20 +481,24 @@
       "title": "배포에서만 문서 뷰어가 열리지 않음",
       "steps": [
         [
-          "문제",
-          "E2E에서 문서 뷰어가 「문서를 열 수 없습니다.」로 멈춤 (배포와 같은 nginx 컨테이너)"
+          "증상",
+          "배포와 같은 nginx 컨테이너에 대고 돌린 E2E에서 문서 뷰어가 「문서를 열 수 없습니다.」로 멈춤. 목업 화면 테스트는 모두 통과하던 상태"
+        ],
+        [
+          "조사",
+          "Vite 개발 서버에서는 생기지 않고 nginx 배포에서만 생기는 것을 확인"
         ],
         [
           "원인",
-          "nginx 기본 형식표에 .mjs가 없어 pdf.js 워커가 application/octet-stream으로 나가 브라우저가 실행하지 않음"
+          "nginx 기본 형식표에 .mjs가 없어 pdf.js 워커가 application/octet-stream으로 나가 브라우저가 실행을 거부함"
         ],
         [
           "해결",
-          "nginx에 .mjs를 text/javascript로 더하고, 이미 1년 캐시된 옛 응답은 워커 주소에 쿼리를 붙여 피함"
+          "nginx에 .mjs를 text/javascript로 더하는 수정을 작성했으나, 팀원의 같은 수정이 먼저 병합되어 내 변경은 뺌. 이미 1년 캐시된 옛 응답은 워커 주소에 쿼리를 붙여 피함"
         ],
         [
           "결과",
-          "E2E 화면 열기 확인이 PDF 쪽이 실제로 그려졌는지까지 검사"
+          "E2E 화면 열기 확인이 PDF 쪽이 실제로 그려졌는지까지 검사, 다음 실행에서 59건 모두 통과"
         ]
       ],
       "metricLabel": "원인이 된 파일 형식",
@@ -225,52 +506,414 @@
       "metricNote": "octet-stream → text/javascript"
     },
     {
-      "title": "할 일 상세 패널에서 입력이 먹지 않음",
+      "title": "로그아웃해도 앱 화면이 남음",
       "steps": [
         [
-          "문제",
-          "오른쪽 할 일 상세 패널 테스트 116건 중 33건 실패, 패널 안 입력이 먹지 않음"
+          "증상",
+          "운영 서버에서 로그아웃해도 로그인 화면으로 가지 않고, 앱 틀과 「과정을 불러오지 못했습니다」가 남음"
+        ],
+        [
+          "조사",
+          "캐시 정리 순서를 바꿔 내 정보를 먼저 비우는 방법을 시도했으나, 앱 틀이 먼저 로그인 화면으로 보내 세션 만료 안내가 사라져 되돌림"
         ],
         [
           "원인",
-          "끌어서 닫는 서랍 부품(vaul)의 포인터 붙잡기가 입력과 부딪힘"
+          "TanStack Query의 clear()는 캐시를 비운 사실을 화면에 알리지 않음. 앞선 최적화에서 앱 틀이 주소를 읽던 코드를 빼자, 홈에서 홈으로 가는 로그아웃은 앱 틀이 다시 그려지지 않음"
         ],
         [
           "해결",
-          "shadcn sheet(Radix Dialog)로 바꾸고, 닫은 뒤 포커스가 사라지는 문제도 고침"
+          "로그아웃하면 돌아갈 곳 없이 로그인 화면으로 바로 이동. 이동은 화면이 내려가도 불리도록 로그아웃 훅의 콜백으로 받음"
         ],
         [
           "결과",
-          "S03 P1~P12 브라우저 4종 통과, Firefox setPointerCapture 오류 0건"
+          "홈 · 문서 화면에서 로그아웃하는 테스트 2개 추가, 고치기 전 코드에서는 실패하는 것을 확인"
         ]
       ],
-      "metricLabel": "실패한 패널 테스트",
-      "metric": "33 → 0",
-      "metricNote": "116건 중 33건 실패 → 모두 통과"
+      "metricLabel": "원인이 된 호출",
+      "metric": "clear()",
+      "metricNote": "캐시를 비워도 화면에 알리지 않음"
     },
     {
-      "title": "첫 화면에서 모든 화면 코드를 받음",
+      "title": "앞당긴 요청이 늦게 출발함",
       "steps": [
         [
-          "문제",
-          "첫 화면을 열 때 어드민 · 문서 뷰어까지 모든 화면의 JS를 함께 받음"
+          "증상",
+          "내 정보를 받자마자 사업 목록 · 내 과정 요청을 함께 보내도록 바꿨는데도 내 과정 요청이 늦게 나감"
+        ],
+        [
+          "조사",
+          "느린 4G · CPU 4배 조건에서 빌드를 번갈아 재는 측정 도구를 만듦. 목업은 화면과 같은 스레드에서 돌아 효과가 드러나지 않아, 응답을 녹화해 브라우저 밖에서 지연을 두고 돌려줌"
         ],
         [
           "원인",
-          "어드민 · 과정 · AI 질문 · 문서 뷰어(pdf.js) 화면을 첫 번들에 함께 묶음"
+          "axios 1.21이 요청마다 CSRF 쿠키를 cookieStore로 비동기로 읽은 뒤 보내, 화면을 그리는 동안에는 요청이 출발하지 못함"
         ],
         [
           "해결",
-          "화면을 들어갈 때 받도록 코드를 나누고, 역할 · 세션이 바뀔 때 이전 캐시를 한 곳에서 비움"
+          "백엔드가 CSRF 검사에서 빼는 조회 요청(GET · HEAD · OPTIONS)은 쿠키를 읽지 않고 바로 보냄. 바꾸는 요청은 그대로"
         ],
         [
           "결과",
-          "첫 JS 744KB → 470KB"
+          "요청 순서 개선 전체로 할 일 목록 표시 5.36초 → 4.54초. LCP · FCP는 오차 범위 안에서 그대로"
         ]
       ],
-      "metricLabel": "첫 화면 JS",
-      "metric": "-37%",
-      "metricNote": "744KB → 470KB"
+      "metricLabel": "할 일 목록 표시",
+      "metric": "-15%",
+      "metricNote": "5.36초 → 4.54초 · 응답 지연 200ms · 11회 번갈아 측정"
+    },
+    {
+      "title": "WSL 설정으로 interop이 안 꺼짐",
+      "steps": [
+        [
+          "증상",
+          "CI 러너 전용 WSL 배포판에서 설정 파일로 interop을 껐는데, 실제 설치에서는 커널의 WSLInterop 실행 항목이 남아 있음"
+        ],
+        [
+          "원인",
+          "wsl.conf의 interop=false만으로는 커널에 등록된 WSLInterop 실행 항목이 지워지지 않음"
+        ],
+        [
+          "해결",
+          "부팅 때 그 항목을 제거하는 서비스를 더하고, 러너 서비스가 그 뒤에 시작되게 함"
+        ],
+        [
+          "결과",
+          "재시작 후 Windows 실행 파일(whoami.exe)이 실행되지 않는 것을 확인"
+        ]
+      ],
+      "metricLabel": "확인에 쓴 실행 파일",
+      "metric": "whoami.exe",
+      "metricNote": "재시작 후 실행되지 않음"
+    },
+    {
+      "title": "대기 잡이 있어도 러너가 뜨지 않음",
+      "steps": [
+        [
+          "증상",
+          "로컬 러너를 실제로 등록한 뒤, PR의 CI 실행이 기다리고 있는데도 러너가 뜨지 않음"
+        ],
+        [
+          "원인",
+          "PR 실행이 queued가 아니라 pending 상태로 표시되어 러너 증설 대상에서 빠짐"
+        ],
+        [
+          "해결",
+          "pending · waiting · requested 상태 실행의 대기 잡도 세도록 고침"
+        ]
+      ],
+      "metricLabel": "빠져 있던 실행 상태",
+      "metric": "pending",
+      "metricNote": "queued 외에 pending · waiting · requested도 확인"
+    },
+    {
+      "title": "다시 로그인하면 404",
+      "steps": [
+        [
+          "증상",
+          "공용 서버에서 쓰는 중 로그인이 풀려 다시 로그인하면, 배포 주소 앞부분이 두 번 붙은 주소(/portal/portal…)로 가서 404"
+        ],
+        [
+          "원인",
+          "돌아갈 곳으로 기억한 주소에 배포 주소 앞부분이 이미 붙어 있었고, 로그인 뒤 이동하면서 한 번 더 붙음. 같은 이유로 「지금 로그인 화면이면 다시 보내지 않기」 검사도 배포 환경에서는 걸리지 않음"
+        ],
+        [
+          "해결",
+          "공유받은 원인 분석과 제안대로, 주소 앞부분을 뗀 뒤 돌아갈 주소를 만들고 로그인 화면인지도 그 주소로 확인"
+        ],
+        [
+          "결과",
+          "배포 주소 아래에서의 동작을 확인하는 테스트 2개 추가, 로그인 테스트 114개 통과(Chromium, 두 번 실행)"
+        ]
+      ],
+      "metricLabel": "두 번 붙은 주소 앞부분",
+      "metric": "/portal",
+      "metricNote": "로컬 · 테스트 환경은 앞부분이 /"
+    },
+    {
+      "title": "녹화 실행에서만 15건 실패",
+      "steps": [
+        [
+          "증상",
+          "시연 영상을 남기려고 E2E를 천천히 돌리자, 시연 시나리오 17건 중 15건이 모두 로그인 뒤 「홈에 도착」 확인에서 실패. 평소 속도에서는 통과하던 확인"
+        ],
+        [
+          "원인",
+          "내 과정이 있는 계정은 홈에 들어가면 현재 과정이 주소 쿼리에 붙는데, 로그인 도우미는 주소 끝이 정확히 홈일 때만 홈으로 봄. 평소 속도에서는 과정이 붙기 전 주소를 먼저 보고 우연히 통과"
+        ],
+        [
+          "해결",
+          "홈 확인이 쿼리를 허용하게 고침. 문서 · 로그인 같은 다른 화면은 여전히 홈으로 보지 않음"
+        ],
+        [
+          "결과",
+          "다음 녹화 실행에서 시연 시나리오 17건 모두 통과"
+        ]
+      ],
+      "metricLabel": "녹화 실행 실패",
+      "metric": "15 → 0",
+      "metricNote": "시연 시나리오 17건 중"
+    },
+    {
+      "title": "넘기기 요청이 두 번 나감",
+      "steps": [
+        [
+          "증상",
+          "할 일 「넘기기」 버튼을 빠르게 두 번 누르면 같은 넘기기 요청이 두 번 나감"
+        ],
+        [
+          "원인",
+          "버튼을 막는 표시(mutation의 isPending)는 TanStack Query 알림을 거쳐 한 박자 늦게 그려져, 그 사이의 두 번째 누름을 막지 못함"
+        ],
+        [
+          "해결",
+          "훅 안에 바로 확인할 수 있는 잠금(useRef)을 두어 한 번만 보냄"
+        ],
+        [
+          "결과",
+          "두 번 누르는 테스트를 더함. 고치기 전 코드에서는 요청 2번으로 실패, 고친 코드에서 통과"
+        ]
+      ],
+      "metricLabel": "두 번 눌렀을 때 요청 수",
+      "metric": "2 → 1",
+      "metricNote": "고치기 전 코드에서 실패하는 테스트로 확인"
+    },
+    {
+      "title": "라벨을 붙여도 CI가 돌지 않음",
+      "steps": [
+        [
+          "증상",
+          "녹화용 PR 라벨을 붙여도 E2E 녹화 실행이 생기지 않고, 작업 없이 실패한 실행만 남음"
+        ],
+        [
+          "조사",
+          "GitHub 화면에는 사유가 나오지 않아 actionlint로 찾음"
+        ],
+        [
+          "원인",
+          "따옴표 없이 쓴 값 안의 라벨 이름에 든 「: 」(콜론 + 공백)를 YAML이 키 · 값 구분자로 읽어, 파일 전체가 잘못된 워크플로로 판정됨"
+        ],
+        [
+          "해결",
+          "값 전체를 큰따옴표로 감싸고 actionlint로 문법을 확인"
+        ]
+      ],
+      "metricLabel": "원인이 된 글자",
+      "metric": "「: 」",
+      "metricNote": "콜론 + 공백을 키 · 값 구분자로 읽음"
+    },
+    {
+      "title": "Linux CI에서 lint가 멈춤",
+      "steps": [
+        [
+          "증상",
+          "ARM64 Linux CI 러너에서 lint가 끝나지 않고 멈춤"
+        ],
+        [
+          "원인",
+          "oxlint의 JS 플러그인으로 돌리던 Tailwind 클래스 검사가 큰 메모리를 잡지 못해 oxlint를 멈추게 함. oxc에 알려진 문제로, Linux 수정은 아직 배포되지 않은 상태"
+        ],
+        [
+          "해결",
+          "Tailwind 규칙은 ESLint로 옮기고 oxlint는 일반 규칙만 돌림. ESLint 파서가 TypeScript 7을 지원하지 않아 TypeScript 6 API를 함께 설치"
+        ]
+      ],
+      "metricLabel": "바꾼 lint 명령",
+      "metric": "oxlint && eslint",
+      "metricNote": "Tailwind 검사만 ESLint로 분리"
+    },
+    {
+      "title": "다크 화면에서 브라우저 UI만 밝음",
+      "steps": [
+        [
+          "증상",
+          "다크 화면에서 Edge의 비밀번호 눈 아이콘이 배경에 묻히고, 자동완성된 입력칸이 흰색으로 그려짐"
+        ],
+        [
+          "원인",
+          "브라우저가 직접 그리는 부분이 밝은 테마 기준으로 그려짐"
+        ],
+        [
+          "해결",
+          ":root와 .dark에 color-scheme을 지정. 자동완성 칸에 브라우저가 칠하는 파란 기운은 긴 transition으로 막음"
+        ]
+      ],
+      "metricLabel": "지정한 CSS 속성",
+      "metric": "color-scheme",
+      "metricNote": "브라우저가 그리는 부분의 테마"
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "화면을 그린 뒤에 로그인 확인",
+      "steps": [
+        [
+          "처음 설계",
+          "앱 틀이 일단 그려진 뒤 내 정보 상태를 보고 로딩 · 실패 화면을 고르거나 로그인 화면으로 보냄"
+        ],
+        [
+          "드러난 문제",
+          "빈 화면 처리, 두 번 보내지 않게 막는 코드, 세션 만료 이동과 부딪쳐 안내가 사라지는 문제가 생김"
+        ],
+        [
+          "다시 설계",
+          "로그인 · 마지막 역할 되돌리기 · 권한 확인을 React Router 로더로 옮겨 판단을 끝낸 뒤 그림. 미들웨어는 앱 안 이동을 취소시키는 것을 로그로 확인해 쓰지 않음"
+        ],
+        [
+          "결과",
+          "속도는 그대로인 구조 변경(할 일 목록 표시 4,332ms → 4,376ms). 로더에 넣을 데이터의 기준을 규칙 문서로 남김"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "CSV 대상 과정을 화면에서 계산",
+      "steps": [
+        [
+          "처음 설계",
+          "CSV 미리보기에서 파일에 없는 과정을 찾으려고, 화면이 과정 전체를 200개씩 이어 받아 직접 골라냄"
+        ],
+        [
+          "드러난 문제",
+          "과정이 많아지면 미리보기가 느려지고, 다른 사업 과정이 섞이면 서버 기준과 결과가 달라질 수 있다는 리뷰를 받음"
+        ],
+        [
+          "다시 설계",
+          "적용 대상이 아닌 과정을 미리보기 응답으로 받도록 바꿈"
+        ],
+        [
+          "결과",
+          "과정 목록을 이어 받던 코드와 그 로딩 · 실패 상태를 없앰"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "Light 색을 Dark 값으로 채움",
+      "steps": [
+        [
+          "처음 설계",
+          "Figma MCP로 색 변수를 읽을 때 Dark 값만 나와, Light 값을 Dark 값 복사로 채움"
+        ],
+        [
+          "드러난 문제",
+          "Light 모드에서 메모 남기기 버튼, 내 질문 말풍선, CSV 내려받기 버튼의 글자가 바탕에 묻힘"
+        ],
+        [
+          "다시 설계",
+          "Figma 플러그인 API로 변수 66개의 두 모드 값을 모두 읽어 Light 값을 Figma와 같게 맞춤"
+        ],
+        [
+          "결과",
+          "비활성 버튼 모양도 공통 속성 하나로 맞춤"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "고른 항목을 쪽 번호로 구분",
+      "steps": [
+        [
+          "처음 설계",
+          "일괄 확인에서 고른 할 일을 쪽 번호로만 구분함"
+        ],
+        [
+          "드러난 문제",
+          "거르기나 과정을 바꿔도 고른 것이 남아, 지금 표에 없는 다른 과정의 할 일이 확인됨"
+        ],
+        [
+          "다시 설계",
+          "지금 표에서 고를 수 있는 항목만 보내도록 바꿈"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "목록에 「완료」 버튼을 둠",
+      "steps": [
+        [
+          "처음 설계",
+          "명세 규칙대로 할 일 목록의 처리 칸에 「완료」 버튼을 두어 목록에서 바로 완료"
+        ],
+        [
+          "드러난 문제",
+          "검토하면서 처리 칸은 누르는 곳이 아니고, 행을 누르면 상세가 열려야 한다고 판단"
+        ],
+        [
+          "다시 설계",
+          "처리 칸은 상태 표시만 하고 완료 · 메모는 상세 안에서만. 행 어디를 눌러도 상세가 열리고 키보드는 제목 버튼으로 엶"
+        ],
+        [
+          "결과",
+          "목록 완료 코드를 지우고 공통 Table에 행 누르기를 더함. 목록 줄의 allowedActions도 쓰지 않게 됨"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "오류 문구를 한 곳에 모음",
+      "steps": [
+        [
+          "처음 설계",
+          "로그인 화면의 상태 메시지를 상자 안 알림 한 곳으로 통일하고, 공통 입력칸의 칸 아래 오류 문구를 지움"
+        ],
+        [
+          "드러난 문제",
+          "Figma 시안은 빈 값 · 도메인처럼 그 칸의 문제를 칸 바로 아래에 두고 있어 시안과 달랐음"
+        ],
+        [
+          "다시 설계",
+          "그 칸의 문제는 칸 아래 문구와 aria-invalid · aria-describedby로, 로그인 실패 · 서버 오류처럼 칸 밖의 문제는 상자 안 알림으로 나눔. 공통 입력칸에 칸 아래 문구를 다시 넣음"
+        ],
+        [
+          "결과",
+          "컴포넌트 규칙 문서를 「그 칸의 문제는 칸 아래, 칸 밖의 문제는 폼 알림」으로 고침. 로그인 테스트 448개 4개 브라우저 통과"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "내 정보가 없으면 로그인 전",
+      "steps": [
+        [
+          "처음 설계",
+          "내 정보를 받지 못하면 이유와 상관없이 모두 로그인 전으로 보고 로그인 화면으로 보냄"
+        ],
+        [
+          "드러난 문제",
+          "서버 장애나 네트워크 오류에도 이미 로그인한 사용자가 로그인 화면을 봄"
+        ],
+        [
+          "다시 설계",
+          "로그인 여부는 401 · 403만 알려 주므로 그 밖의 실패는 「모름」으로 다룸. 같은 주소에서 오류 안내와 「다시 시도」를 보여 줌"
+        ],
+        [
+          "결과",
+          "실패 이유별 동작을 확인하는 테스트 2개를 더하고 결정 기록에 남김"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "다녀오면 대화가 사라짐",
+      "steps": [
+        [
+          "처음 설계",
+          "AI 질문의 대화는 다른 화면에 갔다 오면 첫 화면으로 돌아가도록 기능 문서에 정함"
+        ],
+        [
+          "드러난 문제",
+          "답의 출처 문서를 보고 돌아오면 대화가 이어지지 않음"
+        ],
+        [
+          "다시 설계",
+          "대화를 메모리 저장소에 두어 화면을 오가도 이어지게 하고, 새로고침 · 로그아웃 · 세션 만료 · 사업 전환이면 비움"
+        ],
+        [
+          "결과",
+          "바꾼 결정을 기능 문서의 결정 기록에 남김"
+        ]
+      ],
+      "lesson": ""
     }
   ],
   "architecture": {
@@ -280,9 +923,9 @@
     "flow": "../diagrams/max-portal-flow.html"
   },
   "next": {
-    "label": "Kanto",
-    "href": "KantoDetail.dc.html",
-    "logo": "../assets/kanto-logo.png",
-    "slug": "kanto"
+    "label": "개인 블로그",
+    "href": "BlogDetail.dc.html",
+    "logo": "../assets/blog-logo.svg",
+    "slug": "blog"
   }
 }

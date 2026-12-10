@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
+import { Frown, Info } from "lucide-react";
 
+import { GithubIcon } from "@/components/portfolio/github-icon";
+import { NpmIcon } from "@/components/portfolio/npm-icon";
+import { ProjectLogo } from "@/components/portfolio/project-logo";
 import { PublicImage } from "@/components/portfolio/public-image";
 import type { DetailHeroData } from "@/data/project-details";
 import { cn } from "@/lib/utils";
@@ -13,14 +16,7 @@ const BADGE = "inline-flex h-[30px] items-center rounded-full px-3 text-[13px] f
 function BadgeRow({ hero }: { hero: DetailHeroData }) {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
-      {hero.logo && (
-        <PublicImage
-          src={hero.logo}
-          width={44}
-          height={44}
-          className="box-border block size-11 rounded-[13px] bg-white p-[3px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]"
-        />
-      )}
+      {hero.logo &&        <ProjectLogo src={hero.logo} size={44} className="rounded-[13px]" />}
       {hero.role && <span className={cn(BADGE, "bg-ink text-white")}>{hero.role}</span>}
       <span className={cn(BADGE, "gap-2 bg-apricot text-clawd-ink")}>
         {AI_NAMES[hero.ai] || "AI-Native"}
@@ -36,38 +32,90 @@ function BadgeRow({ hero }: { hero: DetailHeroData }) {
   );
 }
 
+// 서비스가 떠 있다는 표시: 초록 점 뒤로 같은 색 고리가 퍼져 나간다
+// 점과 고리를 한 그림(SVG) 안에 같은 중심으로 그린다. 따로 그리면 고리만 픽셀에 맞춰져 중심이 어긋나 보인다
+function LiveDot() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 10 10" className="size-2.5 flex-none overflow-visible" fill="#46D369">
+      <circle cx="5" cy="5" r="5" className="origin-center animate-ping opacity-75 [transform-box:fill-box]" />
+      <circle cx="5" cy="5" r="5" />
+    </svg>
+  );
+}
+
+type Brand = "github" | "npm" | null;
+
+function findBrand(href: string): Brand {
+  if (href.startsWith("https://github.com/")) return "github";
+  if (href.startsWith("https://www.npmjs.com/")) return "npm";
+  return null;
+}
+
+function BrandMark({ brand }: { brand: Brand }) {
+  if (brand === "github") return <GithubIcon size={18} />;
+  if (brand === "npm") return <NpmIcon size={18} />;
+  return null;
+}
+
+// 배포된 서비스로 가는 링크 (이름이 Live인 버튼)
+function isLiveLink(link: DetailHeroData["links"][number]) {
+  return link.label === "Live";
+}
+
+// 화면에 보여 줄 주소: 앞의 https://와 맨 끝의 /를 뗀다
+function toShownAddress(href: string) {
+  return href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
+// Live 버튼 안: 이름 아래에 그 주소를 작은 글씨로 함께 보여 준다 (초록 점은 두 줄의 왼쪽 가운데)
+function LiveLabel({ link }: { link: DetailHeroData["links"][number] }) {
+  return (
+    <span className="ml-1.5 flex flex-col items-start leading-none">
+      <span className="text-[15px] leading-[18px]">{link.label}</span>
+      <span className="mt-1 text-[11px] leading-[14px] font-medium opacity-70">{toShownAddress(link.href)}</span>
+    </span>
+  );
+}
+
+function LinkButton({ link }: { link: DetailHeroData["links"][number] }) {
+  // GitHub · npm 링크는 브랜드 아이콘을, 배포된 서비스로 가는 버튼은 깜빡이는 초록 점을 앞에 붙인다
+  const brand = findBrand(link.href);
+  const live = isLiveLink(link);
+  const showDot = live || (link.primary && !brand);
+  return (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(
+        "inline-flex h-[52px] items-center gap-2 rounded-full border px-6 text-[16px] font-semibold no-underline",
+        link.primary ? "border-ink bg-ink text-white" : "border-[#E3E3E3] bg-white text-ink"
+      )}
+    >
+      <BrandMark brand={brand} />
+      {showDot && <LiveDot />}
+      {live ? <LiveLabel link={link} /> : link.label}
+    </a>
+  );
+}
+
 function LinkButtons({ links }: { links: DetailHeroData["links"] }) {
   if (!links.length) return null;
   return (
     <div className="mt-7 flex flex-wrap gap-2.5">
       {links.map((link) => (
-        <a
-          key={link.href}
-          href={link.href}
-          target="_blank"
-          rel="noreferrer"
-          className={cn(
-            "inline-flex h-[52px] items-center gap-2 rounded-full border px-6 text-[16px] font-semibold no-underline",
-            link.primary ? "border-ink bg-ink text-white" : "border-[#E3E3E3] bg-white text-ink"
-          )}
-        >
-          {link.label}
-          {link.primary && <span aria-hidden="true">→</span>}
-        </a>
+        <LinkButton key={link.href} link={link} />
       ))}
     </div>
   );
 }
 
-function Notice({ text }: { text: string }) {
+// 아이콘: 아쉬운 소식은 찡그린 얼굴(sad), 단순 안내는 정보 표시(info)
+function Notice({ text, icon }: { text: string; icon: DetailHeroData["noticeIcon"] }) {
+  const NoticeIcon = icon === "info" ? Info : Frown;
   return (
     <p role="status" className="mt-3.5 mb-0 flex items-center gap-2 text-[14px] leading-[1.5] font-semibold text-clawd">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D77757" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-none">
-        <circle cx="12" cy="12" r="10" />
-        <path d="M16 16.5s-1.5-2-4-2-4 2-4 2" />
-        <line x1="9" y1="9" x2="9.01" y2="9" />
-        <line x1="15" y1="9" x2="15.01" y2="9" />
-      </svg>
+      <NoticeIcon aria-hidden="true" size={20} className="flex-none" />
       <span>{text}</span>
     </p>
   );
@@ -80,11 +128,7 @@ export function DetailHero({ hero }: { hero: DetailHeroData }) {
 
   return (
     <section className="mx-auto box-border max-w-[1240px] px-4 pt-12 font-suit text-ink tb:px-7 tb:pt-[72px] dt:px-10 dt:pt-24">
-      <Link href="/#projects" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink-2 no-underline">
-        ← Projects
-      </Link>
-
-      <div className="rise mt-7">
+      <div className="rise">
         <BadgeRow hero={hero} />
         <h1
           className={cn(
@@ -96,7 +140,7 @@ export function DetailHero({ hero }: { hero: DetailHeroData }) {
         </h1>
         <p className="mt-3.5 mb-0 text-[20px] leading-[1.4] font-semibold tracking-[-0.02em] tb:text-[24px]">{hero.tagline}</p>
         <LinkButtons links={hero.links} />
-        {hero.notice && <Notice text={hero.notice} />}
+        {hero.notice && <Notice text={hero.notice} icon={hero.noticeIcon} />}
       </div>
 
       {hero.shot && (
@@ -125,7 +169,7 @@ export function DetailHero({ hero }: { hero: DetailHeroData }) {
       {hero.problem && (
         <div className="mt-3.5 rounded-3xl bg-white p-5 tb:p-7 dt:mt-5 dt:p-8">
           <p className="m-0 text-[20px] leading-[1.5] font-bold text-balance">{hero.problem}</p>
-          <p className="mt-2 mb-0 text-[16px] leading-[1.6] text-pretty text-ink-2">{hero.problemSub}</p>
+          <p className="mt-2 mb-0 text-[16px] leading-[1.6] text-pretty whitespace-pre-line text-ink-2">{hero.problemSub}</p>
         </div>
       )}
     </section>

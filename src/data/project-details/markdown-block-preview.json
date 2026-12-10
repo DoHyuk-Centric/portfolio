@@ -47,67 +47,51 @@
   "groups": [
     {
       "title": "블록 분리",
-      "where": "core/splitMarkdownBlocks",
       "items": [
-        "빈 줄 기준 분리",
-        "코드 펜스 보존",
+        "Vanilla JS",
         "순수 함수"
-      ]
+      ],
+      "desc": "마크다운을 빈 줄 기준 블록으로 나누고 코드 펜스는 보존"
     },
     {
       "title": "블록 비교 · 갱신",
-      "where": "core/syncBlockStructure",
       "items": [
-        "isAppendOnly",
-        "커서 위치 블록 갱신",
-        "구조 변경 fallback"
-      ]
+        "블록 단위 Diff"
+      ],
+      "desc": "이전 블록과 비교해 달라진 블록만 찾기"
     },
     {
       "title": "DOM 반영",
-      "where": "render/",
       "items": [
         "marked",
         "createElement",
         "DocumentFragment",
-        "innerHTML 부분 교체"
-      ]
+        "innerHTML"
+      ],
+      "desc": "달라진 블록의 DOM만 교체"
     },
     {
       "title": "공개 API",
-      "where": "setupMarkdownPreview",
       "items": [
-        "destroy · rerender",
         "런타임 타입 검사",
-        "breaks 옵션"
-      ]
+        "요소 주입"
+      ],
+      "desc": "입력창과 미리보기 요소를 넘기면 바로 동작하는 API"
     },
     {
-      "title": "테스트 · CI",
-      "where": "test/ · .github/workflows",
+      "title": "npm 배포",
       "items": [
-        "node --test",
-        "jsdom",
-        "DOM 동일성 검증",
-        "GitHub Actions",
-        "Node 22 · 24"
-      ]
-    },
-    {
-      "title": "배포 · 실측",
-      "where": "npm · myBlog 검토 문서",
-      "items": [
-        "npm v1.1.0",
+        "npm",
         "ES Modules",
-        "package.json 메타데이터",
-        "Playwright 실측"
-      ]
+        "Playwright"
+      ],
+      "desc": "빌드 없이 ES Modules 그대로 npm에 배포"
     }
   ],
   "stories": [
     {
       "title": "바뀐 블록만 다시 그리기",
-      "lead": "입력마다 미리보기 전체를 갈아 끼우지 않고, 블록 배열을 이전과 비교해 필요한 만큼만 DOM을 바꿉니다.",
+      "lead": "입력마다 미리보기 전체를 갈아 끼우지 않고, 블록 배열을 이전과 비교해 필요한 만큼만 DOM을 바꿉니다. 블록 수가 같으면 블록별로 비교해 달라진 블록만 교체합니다.",
       "results": [
         {
           "v": "3가지 경로",
@@ -122,12 +106,12 @@
         [
           "나",
           "블록 나누기",
-          "빈 줄을 경계로 나누되, 코드 펜스(```) 안의 빈 줄은 경계로 보지 않음"
+          "빈 줄을 경계로 나누되, 코드 펜스 안의 빈 줄은 경계로 보지 않음"
         ],
         [
           "나",
           "구조 비교",
-          "블록 수가 같으면 커서가 있는 블록만, 하나 늘면 끝에 덧붙이고, 그 밖의 변경은 전체 재구성"
+          "블록 수가 같으면 구조는 그대로 두고, 앞이 같고 하나 늘면 끝에 덧붙이고, 그 밖의 변경은 전체 재구성"
         ],
         [
           "나",
@@ -136,7 +120,7 @@
         ]
       ],
       "file": "core/syncBlockStructure.js",
-      "code": "if (nextBlocks.length === prevBlocks.length) {\n  return { structureChanged: false, prevBlocks };  // 커서 블록만 갱신\n}\n\nif (isAppendOnly(prevBlocks, nextBlocks)) {\n  // 글 끝에 새 문단 → 기존 미리보기는 두고 덧붙이기\n  preview.appendChild(createBlockElement(newBlock, marked));\n  return { structureChanged: true, prevBlocks: nextBlocks };\n}\n\nconst fragment = document.createDocumentFragment();\nnextBlocks.forEach((b) => fragment.appendChild(createBlockElement(b, marked)));\npreview.innerHTML = \"\";\npreview.appendChild(fragment);"
+      "code": "  if (nextBlocks.length === prevBlocks.length) {\n    return {\n      structureChanged: false,\n      prevBlocks,\n    };\n  }\n\n  if (isAppendOnly(prevBlocks, nextBlocks)) {\n    const newBlock = nextBlocks[nextBlocks.length - 1];\n    preview.appendChild(createBlockElement(newBlock, marked));\n\n    return {\n      structureChanged: true,\n      prevBlocks: nextBlocks,\n    };\n  }\n\n  const fragment = document.createDocumentFragment();\n\n  nextBlocks.forEach((block) => {\n    fragment.appendChild(createBlockElement(block, marked));\n  });\n\n  preview.innerHTML = \"\";\n  preview.appendChild(fragment);"
     },
     {
       "title": "React 전환 적합성 실측",
@@ -149,6 +133,10 @@
         {
           "v": "1.11 vs 55.09ms",
           "k": "편집 1회 · 8,399줄 문서"
+        },
+        {
+          "v": "100.5 vs 38.1ms",
+          "k": "초기 렌더는 패키지가 더 느림"
         }
       ],
       "ai": [
@@ -169,47 +157,192 @@
         ]
       ],
       "file": "React 이식안 (myBlog 검토 문서)",
-      "code": "// 패키지의 순수 함수만 그대로 재사용\nconst Block = memo(function Block({ markdown }) {\n  return <div dangerouslySetInnerHTML={{ __html: marked.parse(markdown) }} />;\n});\n\nconst blocks = useMemo(() => splitMarkdownBlocks(text), [text]);\nblocks.map((block, i) => <Block key={i} markdown={block} />);"
+      "code": "const Block = memo(function Block({ markdown }: { markdown: string }) {\n  return <div dangerouslySetInnerHTML={{ __html: marked.parse(markdown) }} />;\n});\n\nexport function MarkdownEditor() {\n  const [text, setText] = useState(\"\");\n  const blocks = useMemo(() => splitMarkdownBlocks(text), [text]);\n\n  return (\n    <div className=\"grid grid-cols-2 gap-4\">\n      <textarea value={text} onChange={(e) => setText(e.target.value)} />\n      <div>\n        {blocks.map((block, i) => (\n          <Block key={i} markdown={block} />\n        ))}\n      </div>\n    </div>\n  );\n}"
+    },
+    {
+      "title": "README 예제를 실행하는 계약 테스트",
+      "lead": "myBlog README의 사용 예제가 패키지에 없는 BlockPreview를 쓰고 있던 것을 계기로, README 예제를 그대로 실행하는 jsdom 테스트로 export 목록을 고정하고 CI(Node 22 · 24)에 연결했습니다. export 이름이 바뀌면 테스트가 실패합니다.",
+      "results": [
+        {
+          "v": "9 / 9",
+          "k": "공개 API 계약 테스트"
+        },
+        {
+          "v": "0 / 1 → 9 / 9",
+          "k": "export 이름을 바꿔 실패 확인 후 원복"
+        },
+        {
+          "v": "Node 22 · 24",
+          "k": "CI 매트릭스"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "어긋남 지적",
+          "포트폴리오 점검 중 코드 리뷰(Claude Code)에서 README 예제와 실제 export가 어긋난 점을 지적"
+        ],
+        [
+          "나",
+          "재현 · 검증",
+          "지적을 직접 재현 · 검증한 뒤 수정"
+        ],
+        [
+          "나",
+          "실패 확인",
+          "export 이름을 일부러 BlockPreview로 바꿔 테스트가 실패하는지 보고, 원복 후 9개 통과 확인"
+        ]
+      ],
+      "file": "test/public-api.test.js",
+      "code": "test(\"공개 export 목록이 README와 일치한다\", () => {\n  assert.deepEqual(Object.keys(pkg).sort(), [\n    \"getCurrentBlockIndex\",\n    \"isAppendOnly\",\n    \"setupMarkdownPreview\",\n    \"splitMarkdownBlocks\",\n  ]);\n});\n\n// (중략)\n\ntest(\"변경되지 않은 블록의 DOM 요소는 재생성되지 않는다\", () => {\n  const { dom, textarea, preview } = setupDom(\"첫 번째\\n\\n두 번째\\n\\n세 번째\");\n  setupMarkdownPreview({ textarea, preview });\n\n  const before = [...preview.children];\n  assert.equal(before.length, 3);\n\n  type(dom, textarea, \"첫 번째\\n\\n두 번째 수정됨\\n\\n세 번째\");\n\n  const after = [...preview.children];\n  assert.equal(after[0], before[0], \"앞 블록은 같은 요소여야 한다\");\n  assert.equal(after[2], before[2], \"뒤 블록은 같은 요소여야 한다\");\n  assert.match(after[1].innerHTML, /두 번째 수정됨/);\n});"
+    },
+    {
+      "title": "요소를 주입받는 공개 API",
+      "lead": "textarea와 preview 요소를 인자로 받아 입력 이벤트를 연결하는 setupMarkdownPreview를 진입점으로 두었습니다. 잘못된 요소가 들어오면 바로 에러를 던지고, 해제와 다시 그리기를 위한 destroy · rerender를 돌려줍니다.",
+      "results": [
+        {
+          "v": "3개 옵션",
+          "k": "textarea · preview · breaks"
+        },
+        {
+          "v": "destroy · rerender",
+          "k": "반환 객체"
+        },
+        {
+          "v": "instanceof",
+          "k": "요소 타입 검사 후 에러"
+        }
+      ],
+      "ai": [],
+      "file": "src/setupMarkdownPreview.js",
+      "code": "  textarea.addEventListener(\"input\", handleInput);\n\n  return {\n    destroy() {\n      textarea.removeEventListener(\"input\", handleInput);\n    },\n    rerender() {\n      prevBlocks = initialRender({\n        markdown: textarea.value,\n        preview,\n        marked,\n      });\n    },\n  };\n}"
+    },
+    {
+      "title": "빌드 없이 ES Modules로 배포",
+      "lead": "번들 단계 없이 src의 ES Modules를 그대로 배포합니다. package.json의 type · main · exports가 src/index.js를 가리키고, files로 src만 배포본에 넣습니다.",
+      "results": [
+        {
+          "v": "11개 파일",
+          "k": "1.1.0 배포본 · 10.3kB"
+        },
+        {
+          "v": "marked",
+          "k": "유일한 런타임 의존성"
+        },
+        {
+          "v": "4개 버전",
+          "k": "1.0.0 ~ 1.1.0"
+        }
+      ],
+      "ai": [],
+      "file": "package.json",
+      "code": "{\n  \"name\": \"markdown-block-preview\",\n  \"version\": \"1.1.0\",\n  \"type\": \"module\",\n  \"description\": \"Block-based incremental rendering for markdown live preview\",\n  \"main\": \"./src/index.js\",\n  \"exports\": {\n    \".\": \"./src/index.js\"\n  },\n  \"files\": [\n    \"src/\"\n  ],"
     }
   ],
   "troubles": [
     {
-      "title": "글자마다 깜빡이는 미리보기",
+      "title": "첫 배포본에 빠진 README",
       "steps": [
         [
-          "문제",
-          "블로그 글쓰기 화면에서 한 글자 입력할 때마다 미리보기가 깜빡이고 이미지가 다시 불러와짐"
+          "증상",
+          "npm에 처음 올린 1.0.0 배포본에 README가 들어 있지 않음"
         ],
         [
           "원인",
-          "입력 이벤트마다 마크다운 전체를 다시 변환해 미리보기 DOM을 통째로 교체"
+          "README는 GitHub 웹에서만 작성했고, 배포한 패키지 폴더에는 없었음. 같은 폴더를 저장소에 올린 커밋에도 README가 없음"
         ],
         [
           "해결",
-          "빈 줄 기준 블록으로 나눠 이전 블록과 비교하고, 바뀐 블록 · 새 블록만 DOM에 반영"
+          "3분 뒤 README를 넣어 1.0.1로 다시 배포. 이어 1.0.2에서 files로 src만 배포하도록 줄이고 작성자 · 저장소 정보를 추가"
         ],
         [
           "결과",
-          "8,399줄 문서에서 편집 1회 1.11ms, 전체 교체(55.09ms) 대비 49.5배"
+          "배포 파일이 13개(예제 포함)에서 12개로 줄고 README 포함"
         ]
       ],
-      "metricLabel": "편집 1회 비용 · 8,399줄",
-      "metric": "49.5배",
-      "metricNote": "55.09ms → 1.11ms · Chromium 200회 평균"
+      "metricLabel": "첫 세 버전",
+      "metric": "13분",
+      "metricNote": "1.0.0 → 1.0.1 → 1.0.2 재배포"
+    },
+    {
+      "title": "Node 20에서 안 도는 테스트 명령",
+      "steps": [
+        [
+          "증상",
+          "CI에 올릴 test 스크립트(node --test \"test/*.test.js\")가 Node 20에서는 동작하지 않음"
+        ],
+        [
+          "원인",
+          "Node 20의 node --test는 glob 인자를 지원하지 않음"
+        ],
+        [
+          "해결",
+          "CI 매트릭스에서 Node 20을 빼고 Node 22 · 24에서만 npm test 실행"
+        ],
+        [
+          "결과",
+          "PR과 main의 CI 실행 3회 모두 통과"
+        ]
+      ],
+      "metricLabel": "CI 매트릭스",
+      "metric": "Node 22 · 24",
+      "metricNote": "Node 20 제외"
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "커서 블록만 갱신한 비교 로직",
+      "steps": [
+        [
+          "처음 설계",
+          "블록 수가 같으면 커서가 있는 블록 하나만 이전 블록과 비교해 갱신"
+        ],
+        [
+          "드러난 문제",
+          "외부 기여자의 코드 리뷰(PR #1)에서 지적받음. 붙여넣기로 여러 블록이 한 번에 바뀌면 커서 밖 블록의 변경이 반영되지 않음"
+        ],
+        [
+          "다시 설계",
+          "리뷰어의 수정 PR을 머지해, 모든 블록을 이전과 비교하고 달라진 블록만 교체하도록 변경"
+        ],
+        [
+          "결과",
+          "수정본을 v1.1.0에 포함해 npm에 배포"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "입력마다 전체를 다시 그린 미리보기",
+      "steps": [
+        [
+          "처음 설계",
+          "myBlog 글쓰기 화면에서 입력이 멈추면 300ms 뒤 마크다운 전체를 변환해 미리보기 innerHTML을 통째로 교체"
+        ],
+        [
+          "다시 설계",
+          "빈 줄 기준 블록으로 나눠 이전 블록과 비교하고, 바뀐 블록 · 새 블록만 DOM에 반영하는 패키지를 만들어 교체"
+        ],
+        [
+          "결과",
+          "8,399줄(1,400블록) 문서에서 편집 1회 1.11ms, 전체 교체(55.09ms) 대비 49.5배. 초기 렌더는 100.5ms로 전체 교체(38.1ms)보다 느림"
+        ]
+      ],
+      "lesson": ""
     },
     {
       "title": "npm에서 작성자가 안 보이는 패키지",
       "steps": [
         [
-          "문제",
-          "npm 페이지에 작성자 이름도 GitHub 저장소 링크도 표시되지 않음"
-        ],
-        [
-          "원인",
+          "처음 설계",
           "package.json의 author가 빈 문자열이고 repository · homepage · bugs 필드가 없음"
         ],
         [
-          "해결",
+          "드러난 문제",
+          "npm 페이지에 작성자 이름도 GitHub 저장소 링크도 표시되지 않음"
+        ],
+        [
+          "다시 설계",
           "작성자와 저장소 · 홈페이지 · 이슈 주소를 package.json에 채움"
         ],
         [
@@ -217,33 +350,29 @@
           "npm에서 누가 만들었는지, 어디서 이슈를 남길지 바로 보임"
         ]
       ],
-      "metricLabel": "채운 메타데이터",
-      "metric": "4개",
-      "metricNote": "author · repository · homepage · bugs"
+      "lesson": ""
     },
     {
-      "title": "README 예제와 실제 export 불일치",
+      "title": "커밋 없이 npm에만 올린 수정",
       "steps": [
         [
-          "문제",
-          "myBlog README의 BlockPreview 예제를 따라 하면 첫 줄에서 실패"
+          "처음 설계",
+          "1.0.2를 배포하며 package.json에 작성자 · repository · homepage · bugs · files를 넣었지만, 이 변경을 저장소에 커밋하지 않음"
         ],
         [
-          "원인",
-          "실제 export는 setupMarkdownPreview인데, 문서와 코드를 서로 검증하는 장치가 없음"
+          "드러난 문제",
+          "외부 PR을 머지한 저장소 기준으로 1.1.0을 배포하면서 1.0.2에 있던 작성자와 저장소 정보가 빠짐. npm 최신 버전에서 작성자와 저장소 링크가 다시 보이지 않음"
         ],
         [
-          "해결",
-          "README 예제를 그대로 실행하는 jsdom 테스트로 export 목록을 고정하고 CI(Node 22 · 24)에 연결"
+          "다시 설계",
+          "약 넉 달 뒤 포트폴리오 점검에서 확인하고(PR #2), 같은 정보를 저장소의 package.json에 커밋"
         ],
         [
           "결과",
-          "export 이름을 일부러 바꾸면 테스트가 실패하고, 원복하면 9개 모두 통과"
+          "저장소에는 반영. npm은 1.1.0 이후 새 버전을 배포하지 않아 아직 미반영"
         ]
       ],
-      "metricLabel": "공개 API 계약 테스트",
-      "metric": "9 / 9",
-      "metricNote": "이름을 바꾸면 CI에서 바로 실패"
+      "lesson": ""
     }
   ],
   "architecture": {
@@ -253,9 +382,9 @@
     "flow": "../diagrams/markdown-block-preview-flow.html"
   },
   "next": {
-    "label": "개인 블로그",
-    "href": "BlogDetail.dc.html",
-    "logo": "../assets/blog-logo.svg",
-    "slug": "blog"
+    "label": "개인 블로그 v2",
+    "href": "BlogV2Detail.dc.html",
+    "logo": "../assets/blog-v2-logo.webp",
+    "slug": "blog-v2"
   }
 }
