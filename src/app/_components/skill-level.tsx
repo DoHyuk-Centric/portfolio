@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from "react";
 
 import { ProjectChip } from "@/components/portfolio/chip";
 import { Mascot } from "@/components/portfolio/mascot";
+import { Pager } from "@/components/portfolio/pager";
 import { RingGauge } from "@/components/portfolio/ring-gauge";
 import { SectionTitle } from "@/components/portfolio/section-title";
 import { EVIDENCE_PROJECTS, SKILL_GROUPS, TECH_STACK, scoreGroup, type Skill, type SkillGroup } from "@/data/skills";
@@ -20,7 +21,7 @@ const LAYOUT = {
     cardPad: "44px 48px", headDir: "row", headAlign: "flex-end", headGap: 32, headPb: 32, panelTitleFs: 48, descFs: 16, ring: 150,
     skillCols: "minmax(0, 1.3fr) 170px minmax(0, 1fr)", skillGap: 28, skillPadY: 22, skillFs: 17, noteFs: 14,
     dot: 14, dotGap: 6, lvFs: 20, chipJustify: "flex-end", chipCol: "auto",
-    pagerMt: 28, pageSize: 40, gooCell: 30, gooDot: 12, gooHead: 18,
+    pagerMt: 28,
     techTitleFs: 40, stackCols: "repeat(2, minmax(0, 1fr))", stackGap: "22px 48px", stackMt: 28,
     stackRow: "124px minmax(0, 1fr) 48px", stackNameCol: "auto", stackFs: 16, stackVFs: 17, barH: 12,
   },
@@ -30,7 +31,7 @@ const LAYOUT = {
     cardPad: "32px 32px", headDir: "row", headAlign: "flex-end", headGap: 20, headPb: 24, panelTitleFs: 40, descFs: 14, ring: 110,
     skillCols: "minmax(0, 1fr) 150px", skillGap: 14, skillPadY: 18, skillFs: 15, noteFs: 13,
     dot: 12, dotGap: 5, lvFs: 17, chipJustify: "flex-start", chipCol: "1 / -1",
-    pagerMt: 22, pageSize: 36, gooCell: 28, gooDot: 11, gooHead: 16,
+    pagerMt: 22,
     techTitleFs: 32, stackCols: "repeat(2, minmax(0, 1fr))", stackGap: "16px", stackMt: 22,
     stackRow: "120px minmax(0, 1fr) 40px", stackNameCol: "auto", stackFs: 14, stackVFs: 16, barH: 10,
   },
@@ -40,7 +41,7 @@ const LAYOUT = {
     cardPad: "20px 16px", headDir: "column", headAlign: "flex-start", headGap: 14, headPb: 18, panelTitleFs: 24, descFs: 12, ring: 84,
     skillCols: "minmax(0, 1fr)", skillGap: 8, skillPadY: 14, skillFs: 14, noteFs: 11,
     dot: 10, dotGap: 4, lvFs: 14, chipJustify: "flex-start", chipCol: "auto",
-    pagerMt: 16, pageSize: 30, gooCell: 24, gooDot: 9, gooHead: 14,
+    pagerMt: 16,
     techTitleFs: 24, stackCols: "minmax(0, 1fr)", stackGap: "12px", stackMt: 16,
     stackRow: "minmax(0, 1fr) 28px", stackNameCol: "1 / -1", stackFs: 12, stackVFs: 14, barH: 8,
   },
@@ -203,104 +204,6 @@ function SkillRow({ skill, play, index, z }: { skill: Skill; play: boolean; inde
   );
 }
 
-// 페이지 점: 회색 점들 위로 노란 덩어리가 현재 칸으로 미끄러진다 (머리 · 꼬리 시차로 늘어났다 붙음)
-function Pager({
-  name,
-  count,
-  page,
-  onGo,
-  z,
-}: {
-  name: string;
-  count: number;
-  page: number;
-  onGo: (page: number) => void;
-  z: Layout;
-}) {
-  const first = page === 0;
-  const last = page === count - 1;
-  const arrowClass =
-    "grid place-items-center rounded-full border border-[#E8E8E8] bg-white p-0 text-ink shadow-[0_2px_6px_-3px_rgba(0,0,0,0.2)] transition-opacity duration-200";
-  const arrowStyle = (off: boolean): CSSProperties => ({
-    width: z.pageSize,
-    height: z.pageSize,
-    opacity: off ? 0.25 : 1,
-    cursor: off ? "default" : "pointer",
-  });
-  // 장식 레이어가 12px 바깥으로 넓어서 +12
-  const headOffset = 12 + (z.gooCell - z.gooHead) / 2;
-  const dotOffset = 12 + (z.gooCell - z.gooDot) / 2;
-  const headStyle = (transition: string): CSSProperties => ({
-    left: headOffset,
-    top: headOffset,
-    width: z.gooHead,
-    height: z.gooHead,
-    transform: `translateX(${page * z.gooCell}px)`,
-    transition,
-  });
-
-  return (
-    <nav
-      aria-label={`${name} 세부 기술 페이지`}
-      className="flex items-center justify-center gap-3.5"
-      style={{ marginTop: z.pagerMt }}
-    >
-      <button
-        type="button"
-        aria-label="이전 페이지"
-        aria-disabled={first}
-        onClick={() => !first && onGo(page - 1)}
-        className={arrowClass}
-        style={arrowStyle(first)}
-      >
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10 3.5 5.5 8 10 12.5" />
-        </svg>
-      </button>
-      <span className="relative inline-flex">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-3 -left-3 h-[calc(100%+24px)] w-[calc(100%+24px)]"
-          style={{ filter: "url(#sk-goo-pager)" }}
-        >
-          {Array.from({ length: count }, (_, i) => (
-            <span
-              key={i}
-              className="absolute rounded-full bg-[#E0E0E0]"
-              style={{ left: dotOffset + i * z.gooCell, top: dotOffset, width: z.gooDot, height: z.gooDot }}
-            />
-          ))}
-          <span className="absolute rounded-full bg-honey" style={headStyle("transform 0.75s cubic-bezier(.6,0,.2,1)")} />
-          <span className="absolute rounded-full bg-honey" style={headStyle("transform 0.45s cubic-bezier(.5,0,.3,1)")} />
-        </span>
-        {Array.from({ length: count }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-label={`${i + 1}페이지`}
-            aria-current={i === page ? "page" : undefined}
-            onClick={() => onGo(i)}
-            className="relative cursor-pointer rounded-full border-0 bg-transparent p-0"
-            style={{ width: z.gooCell, height: z.gooCell }}
-          />
-        ))}
-      </span>
-      <button
-        type="button"
-        aria-label="다음 페이지"
-        aria-disabled={last}
-        onClick={() => !last && onGo(page + 1)}
-        className={arrowClass}
-        style={arrowStyle(last)}
-      >
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 3.5 10.5 8 6 12.5" />
-        </svg>
-      </button>
-    </nav>
-  );
-}
-
 function SkillPanel({
   group,
   page,
@@ -364,7 +267,11 @@ function SkillPanel({
         ))}
       </div>
 
-      {pageCount > 1 && <Pager name={group.name} count={pageCount} page={page} onGo={onGo} z={z} />}
+      {pageCount > 1 && (
+        <div style={{ marginTop: z.pagerMt }}>
+          <Pager label={`${group.name} 세부 기술 페이지`} count={pageCount} page={page} onGo={onGo} />
+        </div>
+      )}
     </div>
   );
 }
@@ -420,10 +327,6 @@ function GooFilters() {
         <filter id="sk-goo" x="-20%" y="-40%" width="140%" height="180%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
           <feColorMatrix in="blur" mode="matrix" values={GOO_FILTER_VALUES} />
-        </filter>
-        <filter id="sk-goo-pager" x="-10%" y="-40%" width="120%" height="180%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="blur" />
-          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
         </filter>
       </defs>
     </svg>

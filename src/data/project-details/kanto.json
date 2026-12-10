@@ -13,7 +13,7 @@
     "tagline": "필리핀 거주 한인을 위한 커뮤니티 플랫폼",
     "links": [
       {
-        "label": "서비스 보기",
+        "label": "Live",
         "href": "https://kanto-pi.vercel.app",
         "primary": true
       },
@@ -77,88 +77,72 @@
   "groups": [
     {
       "title": "실시간 채팅",
-      "where": "채팅 위젯 · 1:1 · 그룹",
       "items": [
         "Supabase Realtime",
         "Server Actions",
         "Optimistic UI",
         "Zustand",
         "React.memo"
-      ]
+      ],
+      "desc": "1:1 · 그룹 채팅에서 전송 상태 표시와 실패 시 재전송"
     },
     {
-      "title": "Admin",
-      "where": "/admin 운영 관리",
-      "items": [
-        "Route Handlers (REST)",
-        "관리자 권한 가드",
-        "TanStack Query",
-        "Supabase RLS"
-      ]
-    },
-    {
-      "title": "마이페이지",
-      "where": "/profile",
-      "items": [
-        "KTS 신뢰 점수 설계",
-        "pg_cron 배치 재계산",
-        "PL/pgSQL",
-        "TanStack Query",
-        "Promise.all 병렬 조회",
-        "페이지네이션"
-      ]
-    },
-    {
-      "title": "글쓰기",
-      "where": "구인구직 · 중고거래",
+      "title": "게시글 작성",
       "items": [
         "Server Actions",
         "Supabase Storage",
         "browser-image-compression",
         "Web Worker",
         "ISR 재검증"
-      ]
+      ],
+      "desc": "구인구직 · 중고거래 글을 이미지와 함께 작성"
+    },
+    {
+      "title": "신뢰 점수 · 마이페이지",
+      "items": [
+        "pg_cron",
+        "PL/pgSQL",
+        "TanStack Query",
+        "Promise.all"
+      ],
+      "desc": "거래 활동으로 신뢰 점수를 계산해 프로필에 표시"
     },
     {
       "title": "로그인 보안",
-      "where": "서버 인증 API",
       "items": [
-        "Route Handler 서버 인증",
-        "슬라이딩 윈도우 rate limit",
+        "Route Handler",
+        "슬라이딩 윈도우 Rate Limit",
         "Realtime Broadcast",
-        "JWT session_id"
-      ]
+        "JWT"
+      ],
+      "desc": "로그인 시도 횟수를 제한하고, 다른 기기 로그인 시 즉시 로그아웃"
     },
     {
-      "title": "성능 · SEO · 국제화",
-      "where": "전체 페이지",
+      "title": "다국어 · 검색 노출",
       "items": [
         "ISR",
         "next-intl",
         "generateMetadata",
-        "sitemap · OG Image",
+        "sitemap",
+        "OG Image",
         "MyMemory API"
-      ]
+      ],
+      "desc": "여러 언어로 제공하고 검색 · 공유에 맞춘 메타데이터 생성"
     },
     {
-      "title": "공통 컴포넌트 · 훅",
-      "where": "여러 페이지에서 재사용",
+      "title": "운영 관리",
       "items": [
-        "LikeButton",
-        "EmptyState",
-        "ContentCard",
-        "UnifiedBanner",
-        "PaginationUrl · useUrlParams",
-        "useCarousel",
-        "useClickOutside",
-        "useActiveNotices"
-      ]
+        "Route Handlers (REST)",
+        "TanStack Query",
+        "Supabase RLS"
+      ],
+      "desc": "관리자만 접근하는 화면에서 사용자와 게시글을 관리"
     }
   ],
   "stories": [
     {
       "title": "메시지 전송 상태와 재전송",
-      "lead": "낙관적 UI로 보낸 메시지를 바로 띄우되, 실패한 메시지가 말없이 사라지던 문제를 고쳤습니다. 1초가 넘으면 \"전송 중\", 10초가 넘으면 실패로 보고 버튼 한 번으로 다시 보냅니다.",
+      "lead": "낙관적 UI로 보낸 메시지를 바로 띄우되, 실패한 메시지가 말없이 사라지던 문제를 고쳤습니다. 1초가 넘으면 \"전송 중\", 10초가 넘으면 서버 저장 여부를 확인한 뒤 실패로 보고 버튼 한 번으로 다시 보냅니다.",
       "results": [
         {
           "v": "0.1 · 1 · 10초",
@@ -186,12 +170,12 @@
           "실패 확정 전에 서버 저장 여부를 다시 확인하는지, 1:1과 그룹이 같은 규칙인지 검토"
         ]
       ],
-      "file": "useSendMessage.ts",
-      "code": "trackSend({\n  send: () => sendMessageAction({ chatId, content }),\n  // 응답이 없어도 저장됐을 수 있어 실패 전에 먼저 확인\n  findSaved: () => findSavedMessageAction({ chatId, content, since }),\n  onSlow:   () => setStatus(tempId, \"sending\"),  // 1초\n  onSaved:  (saved) => replaceTemp(tempId, saved.id),\n  onFailed: () => setStatus(tempId, \"failed\"),   // 10초 → 재전송\n});"
+      "file": "trackSend.ts",
+      "code": "let saved = false;\nconst timers: ReturnType<typeof setTimeout>[] = [];\nconst clearTimers = () => timers.forEach(clearTimeout);\n\nconst markSaved = (value: T) => {\n  if (saved) return;\n  saved = true;\n  clearTimers();\n  onSaved(value);\n};\n\nconst confirmOrFail = async (error?: unknown) => {\n  const found = await findSaved().catch(() => null);\n  if (found) markSaved(found);\n  else if (!saved) onFailed(error);\n};\n\ntimers.push(\n  setTimeout(onSlow, SEND_SLOW_MS),\n  setTimeout(() => confirmOrFail(), SEND_TIMEOUT_MS),\n);\n\nsend().then(markSaved, (error) => {\n  if (saved) return;\n  clearTimers();\n  confirmOrFail(error);\n});"
     },
     {
       "title": "채팅 리렌더 줄이기",
-      "lead": "메시지 하나를 보내면 기존 말풍선이 전부 다시 그려지고, 한 글자 입력마다 메시지 목록까지 리렌더되던 문제를 측정으로 찾아 고쳤습니다.",
+      "lead": "메시지 하나를 보내면 기존 말풍선이 전부 다시 그려지고, 한 글자 입력마다 메시지 목록까지 리렌더되던 문제를 React Profiler로 5회 평균을 재어 찾았습니다. 입력 state 위치와 전송 직후 바뀌는 key가 원인이어서, state를 입력창으로 옮기고 말풍선을 memo로 분리했습니다.",
       "results": [
         {
           "v": "78.6 → 2.8개",
@@ -224,7 +208,7 @@
         ]
       ],
       "file": "MessageList.tsx",
-      "code": "// 말풍선 하나만 다시 그리도록 분리\nconst MessageItem = memo(function MessageItem(props) { ... });\n\nmessages.map((m) => (\n  // 서버 id로 바뀌어도 key는 그대로 → 재마운트 없음\n  <MessageItem key={m.tempId ?? m.id} msg={m} ... />\n));\n\n// 입력값은 ChatInput 안에서만 → 타이핑해도 목록은 그대로\nconst [input, setInput] = useState(\"\");"
+      "code": "// MessageList.tsx\nreturn (\n  // 전송 직후 임시 id → 실제 id로 바뀌어도 재마운트되지 않도록 tempId를 우선 key로 사용\n  <MessageItem\n    key={msg.tempId ?? msg.id}\n    msg={msg}\n    currentUser={currentUser}\n    showDivider={showDivider}\n    showMeta={showMeta}\n    partnerOnline={partnerOnline}\n    onTransactionChange={onTransactionChange}\n    onRetry={onRetry}\n    onDelete={onDelete}\n  />\n);\n\n// MessageItem.tsx\n/** 말풍선 하나(날짜 구분선 포함). props가 같으면 memo로 리렌더를 건너뛴다. */\nexport default memo(MessageItem);"
     },
     {
       "title": "채팅 도메인 단일 책임 리팩토링",
@@ -257,24 +241,288 @@
         ]
       ],
       "file": "GroupChatRoom/",
-      "code": "GroupChatRoom/\n├─ index.tsx              로딩 게이트\n├─ _hooks/\n│  ├─ useGroupRoomData     방 정보\n│  ├─ useMemberModeration  강퇴 · 차단\n│  ├─ useRoomRead          읽음 처리\n│  ├─ useGroupMessages     메시지 목록\n│  ├─ useGroupScrollAnchor 스크롤 위치\n│  └─ useGroupSendMessage  전송\n└─ _components/\n   └─ Header · Skeleton · BlockModeModal · Content"
+      "code": "GroupChatRoom/\n├─ index.tsx                 로딩 게이트\n├─ _hooks/\n│  ├─ useGroupRoomData       방 정보\n│  └─ useMemberModeration    강퇴 · 차단\n└─ _components/\n   ├─ Header · Skeleton · BlockModeModal\n   └─ Content/\n      ├─ index.tsx\n      └─ _hooks/\n         ├─ useRoomRead          읽음 처리\n         ├─ useGroupMessages     메시지 목록\n         ├─ useGroupScrollAnchor 스크롤 위치\n         └─ useGroupSendMessage  전송"
+    },
+    {
+      "title": "다른 기기 로그인 시 즉시 로그아웃",
+      "lead": "한 계정당 활성 세션을 하나로 두고, 다른 기기에서 로그인하면 기존 기기를 바로 로그아웃시킵니다. Supabase의 단일 세션 옵션은 토큰 갱신 시점에야 반영되어, Realtime broadcast로 새 세션 ID를 알리는 장치를 함께 썼습니다.",
+      "results": [
+        {
+          "v": "session_id",
+          "k": "JWT 클레임으로 로그인 단위 식별"
+        },
+        {
+          "v": "2중 장치",
+          "k": "broadcast 즉시성 + 서버 옵션 확실성"
+        }
+      ],
+      "ai": [],
+      "file": "useAuthInit.ts",
+      "code": "const channel = supabase\n  .channel(`session-sync:${authId}`)\n  .on(\"broadcast\", { event: \"new-login\" }, ({ payload }) => {\n    if (payload?.sessionId === sessionId) return;\n    supabase.auth.signOut({ scope: \"local\" });\n  })\n  .subscribe((status) => {\n    if (\n      status === \"SUBSCRIBED\" &&\n      localStorage.getItem(ANNOUNCED_SESSION_KEY) !== sessionId\n    ) {\n      localStorage.setItem(ANNOUNCED_SESSION_KEY, sessionId);\n      channel.send({\n        type: \"broadcast\",\n        event: \"new-login\",\n        payload: { sessionId },\n      });\n    }\n  });\n\nreturn () => {\n  supabase.removeChannel(channel);\n};"
+    },
+    {
+      "title": "관리자 가드와 레이아웃 분리",
+      "lead": "관리자 레이아웃 한 함수가 인증 검증 · 레이아웃 뼈대 · 사이드바 데이터 조회를 함께 하고 있어 AdminGuard와 AdminShell로 나눴습니다. HOC 대신 children을 받는 Wrapper를 골라, layout.tsx의 JSX만 봐도 보호 범위가 보이게 했습니다.",
+      "results": [
+        {
+          "v": "3가지",
+          "k": "layout.tsx에서 나눈 책임"
+        },
+        {
+          "v": "Wrapper",
+          "k": "HOC 대신 선택"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "분리 방향 제안",
+          "사이드바 데이터 조회와 렌더링을 AdminSidebarContainer라는 별도 컴포넌트로 분리하자고 제안"
+        ],
+        [
+          "나",
+          "이름과 계층 판단",
+          "Container 안에 조회와 렌더링이 함께 있어 layout.tsx만 보고는 코드를 예측하기 어렵다고 판단. 계층이 드러나는 AdminGuard > AdminShell 구조로 바꿈"
+        ]
+      ],
+      "file": "(admin)/layout.tsx",
+      "code": "// layout.tsx\nexport default function AdminLayout({\n  children,\n}: {\n  children: React.ReactNode;\n}) {\n  return (\n    <AdminGuard>\n      <AdminShell>{children}</AdminShell>\n    </AdminGuard>\n  );\n}\n\n// _components/AdminGuard.tsx\nexport default async function AdminGuard({\n  children,\n}: {\n  children: React.ReactNode;\n}) {\n  try {\n    await requireAdmin();\n  } catch (e) {\n    redirect((e as Error).message === \"UNAUTHORIZED\" ? \"/login\" : \"/\");\n  }\n\n  return <>{children}</>;\n}"
+    },
+    {
+      "title": "탭 재요청을 캐시로 줄이기",
+      "lead": "어드민 콘텐츠 관리는 탭을 옮길 때마다 섹션이 언마운트되어 같은 데이터를 다시 요청했습니다. TanStack Query를 도입해 30초 안의 재마운트는 캐시를 쓰고, 저장 후에는 재조회 대신 응답으로 캐시를 교체했습니다. 같은 방식을 프로필의 거래 내역 · 차단 탭에도 적용했습니다.",
+      "results": [
+        {
+          "v": "18 → 3회",
+          "k": "GET 요청 (탭 왕복 시나리오)"
+        },
+        {
+          "v": "30초",
+          "k": "staleTime 안 재마운트는 캐시 사용"
+        }
+      ],
+      "ai": [],
+      "file": "src/app/[locale]/(admin)/admin/operation/content/_components/spam/SpamConfigCard.tsx",
+      "code": "const { data: savedConfig, isLoading } = useQuery<SpamConfig>({\n  queryKey: [\"spam-config\"],\n  queryFn: async () => {\n    const res = await fetch(\"/api/admin/spam-config\");\n    if (!res.ok) throw new Error();\n    return res.json();\n  },\n});\n\nconst saveMutation = useMutation({\n  mutationFn: async (config: SpamConfig) => {\n    const res = await fetch(\"/api/admin/spam-config\", {\n      method: \"PUT\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify(config),\n    });\n    if (!res.ok) throw new Error((await res.json()).error);\n    return res.json() as Promise<SpamConfig>;\n  },\n  onSuccess: (data) => {\n    queryClient.setQueryData([\"spam-config\"], data);\n    setDraft(null);\n    setSpamSaved(true);\n  },\n});"
+    },
+    {
+      "title": "모바일 헤더 스크롤 숨김",
+      "lead": "모바일에서 스크롤을 내리면 헤더가 사라지고 위로 올리면 바로 다시 나타나게 했습니다. 처음 구현은 최상단 여부만 감지해 위로 올려도 헤더가 돌아오지 않았고, 스크롤 방향을 감지하는 방식으로 바꿨습니다.",
+      "results": [
+        {
+          "v": "48px",
+          "k": "이 안에서는 항상 표시"
+        },
+        {
+          "v": "모바일만",
+          "k": "데스크탑은 sticky 유지"
+        }
+      ],
+      "ai": [
+        [
+          "AI",
+          "첫 구현",
+          "Sonnet이 IntersectionObserver로 최상단 근처인지만 감지해 헤더를 표시 · 숨김"
+        ],
+        [
+          "나",
+          "문제 판단",
+          "위로 올려도 최상단 부근에 닿기 전까지 헤더가 나타나지 않아 일반적인 모바일 웹앱과 다른 어색한 사용감이라고 판단"
+        ],
+        [
+          "AI",
+          "방식 교체",
+          "Opus 플랜 모드로 스크롤 방향 감지 방식을 요청. prevScrollY ref로 직전 위치와 비교하는 로직으로 교체(ScrollToTop의 패턴 재사용)"
+        ]
+      ],
+      "file": "src/components/common/Header.tsx",
+      "code": "const prevScrollY = useRef(0);\nuseEffect(() => {\n  const container = scrollContainer.current;\n  if (!container) return;\n  const handleScroll = () => {\n    const currentScrollY = container.scrollTop;\n    if (currentScrollY > HEADER_HEIGHT) {\n      setIsMobileOpen(false);\n    }\n    if (currentScrollY <= HEADER_HEIGHT) {\n      setIsVisible(true);\n    } else if (currentScrollY > prevScrollY.current) {\n      setIsVisible(false);\n    } else if (currentScrollY < prevScrollY.current) {\n      setIsVisible(true);\n    }\n    prevScrollY.current = currentScrollY;\n  };\n  container.addEventListener(\"scroll\", handleScroll, { passive: true });\n  return () => container.removeEventListener(\"scroll\", handleScroll);\n}, [scrollContainer]);"
+    },
+    {
+      "title": "이미지 최적화를 Web Worker로",
+      "lead": "게시글 작성에서 이미지를 고르면 Canvas 리사이즈 · WebP 변환이 메인 스레드에서 돌아, 큰 사진을 올리는 동안 입력 · 스크롤 · 로딩 표시가 멈췄습니다. 변환을 Web Worker로 옮기고, Worker를 쓸 수 없거나 실패하면 기존 Canvas 처리로 되돌아가게 했습니다.",
+      "results": [
+        {
+          "v": "Worker → Canvas",
+          "k": "미지원 · 실패 시 폴백"
+        },
+        {
+          "v": "same-origin",
+          "k": "Worker 스크립트 로드 위치 (CDN 제거)"
+        }
+      ],
+      "ai": [],
+      "file": "src/utils/optimizeImage.ts",
+      "code": "if (typeof Worker === \"function\") {\n  try {\n    const { default: imageCompression } = await import(\"browser-image-compression\");\n    const blob = await imageCompression(file, {\n      maxSizeMB: Number.POSITIVE_INFINITY,\n      maxWidthOrHeight: maxDimension,\n      initialQuality: QUALITY,\n      fileType: \"image/webp\",\n      alwaysKeepResolution: true,\n      useWebWorker: true,\n      libURL: new URL(\"/vendor/browser-image-compression.js\", window.location.origin).href,\n    });\n    if (blob.size > 0 && (blob.type === \"image/webp\" || blob.type === \"image/jpeg\")) {\n      const ext = blob.type === \"image/webp\" ? \"webp\" : \"jpg\";\n      return new File([blob], file.name.replace(/\\.[^.]+$/, \"\") + \".\" + ext, {\n        type: blob.type,\n        lastModified: file.lastModified,\n      });\n    }\n  } catch (error) {\n    console.warn(\"[이미지 최적화] 기본 Canvas 처리로 전환\", error);\n  }\n}\n\nreturn optimizeOnMainThread(file, maxDimension);"
+    },
+    {
+      "title": "번역 메시지 네임스페이스 축소",
+      "lead": "모든 HTML · RSC 응답에 전체 번역 메시지가 실리고 있었습니다. 루트에서는 헤더 · 푸터 · 채팅 위젯처럼 전역 레이아웃이 쓰는 네임스페이스만 내리고, 나머지는 세그먼트 레이아웃에서 그 화면이 쓰는 것만 병합하도록 바꿨습니다.",
+      "results": [
+        {
+          "v": "42KB → 15KB",
+          "k": "루트에서 내리는 번역 JSON (ko 기준)"
+        },
+        {
+          "v": "vitest",
+          "k": "import 그래프로 네임스페이스 누락 검사"
+        }
+      ],
+      "ai": [],
+      "file": "src/i18n/clientNamespaces.ts",
+      "code": "export const GLOBAL_CLIENT_NAMESPACES = [\n  \"Chat\",\n  \"Chatbot\",\n  \"Common\",\n  \"Footer\",\n  \"Go\",\n  \"Header\",\n  \"LanguageSwitcher\",\n  \"Notice\",\n  \"Notifications\",\n  \"Report\",\n] as const;"
+    },
+    {
+      "title": "proxy의 요청당 비용 줄이기",
+      "lead": "봇 트래픽으로 Vercel 사용량이 한도를 넘었을 때, 모든 요청이 지나가는 proxy에서 요청마다 하던 일을 줄였습니다. 세션 쿠키가 없는 요청은 Supabase 클라이언트를 만들지 않고, 로그인 확인은 Auth 서버를 왕복하는 getUser 대신 getClaims로 바꿨습니다.",
+      "results": [
+        {
+          "v": "getClaims",
+          "k": "getUser의 Auth 서버 왕복 제거"
+        },
+        {
+          "v": "0회",
+          "k": "세션 쿠키 없는 요청의 Supabase 호출"
+        }
+      ],
+      "ai": [],
+      "file": "src/proxy.ts",
+      "code": "// 로그인 쿠키가 없으면 갱신할 세션도 없으므로 Supabase 호출을 건너뛴다 (비로그인·크롤러 트래픽).\nif (hasSupabaseAuthCookie(request)) {\n  const supabase = createServerClient(\n    process.env.NEXT_PUBLIC_SUPABASE_URL!,\n    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,\n    {\n      cookies: {\n        getAll() {\n          return request.cookies.getAll();\n        },\n        setAll(cookies) {\n          // 요청 쿠키를 갱신해 두면 이후 next-intl 미들웨어가 요청 헤더를 그대로 넘겨\n          // 같은 요청의 서버 컴포넌트도 갱신된 세션을 읽는다.\n          cookies.forEach(({ name, value }) => request.cookies.set(name, value));\n          cookiesToSet.push(...cookies);\n        },\n      },\n    },\n  );\n\n  // getClaims는 비대칭 JWT 서명 키 사용 시 JWKS(캐시)로 로컬 검증해 Auth 서버 왕복이 없다.\n  // 액세스 토큰이 만료 직전이면 먼저 세션을 갱신하고 setAll로 쿠키를 내려준다.\n  const { data } = await supabase.auth.getClaims();\n  authId = data?.claims?.sub ?? null;"
+    },
+    {
+      "title": "신뢰 점수 배치 재계산",
+      "lead": "거래 후기 별점 평균 하나로는 후기가 없는 신규 유저와 사기 전력이 있는 유저를 구분할 수 없었습니다. 후기 · 거래 · 활동 · 추세 점수와 감점을 합산한 0~100점 지표를 설계하고, PL/pgSQL 함수와 pg_cron으로 하루 두 번 전체 유저를 재계산합니다.",
+      "results": [
+        {
+          "v": "0 ~ 100점",
+          "k": "시작 36점 · 구성 요소 5개"
+        },
+        {
+          "v": "하루 2회",
+          "k": "pg_cron 03:00 · 15:00 재계산"
+        }
+      ],
+      "ai": [],
+      "file": "supabase/migrations/20260623100000_kts_kpps_scoring.sql",
+      "code": "-- ── KTS 최종 계산 ─────────────────────────────────────────────────────\nkts := GREATEST(LEAST(\n  36 + review_score + tx_score + activity_score + trend_score - penalty_score,\n  100\n), 0);\n\nnew_grade := CASE\n  WHEN kts >= 90 THEN 'A'\n  WHEN kts >= 75 THEN 'B'\n  WHEN kts >= 50 THEN 'C'\n  WHEN kts >= 30 THEN 'D'\n  ELSE 'E'\nEND;\n\nUPDATE users SET kts_score = kts, kts_grade = new_grade WHERE id = rec.id;"
+    },
+    {
+      "title": "회원가입 약관 미리 불러오기",
+      "lead": "회원가입의 필수 약관은 모달이 열린 뒤에야 Notion CMS 조회를 시작해, 전체 동의 때 약관마다 로딩이 반복됐습니다. 페이지에 들어오는 즉시 약관 3종을 병렬로 받아 두고, 모달은 받아 둔 내용을 바로 보여 주게 했습니다.",
+      "results": [
+        {
+          "v": "3종 병렬",
+          "k": "페이지 진입 시 약관 선로딩"
+        },
+        {
+          "v": "locale:type",
+          "k": "진행 중 요청을 재사용하는 키"
+        }
+      ],
+      "ai": [],
+      "file": "src/app/[locale]/(user)/signup/_hooks/useSignupTerms.ts",
+      "code": "useEffect(() => {\n  // Each request settles independently so one unavailable page does not block\n  // the other agreement modals.\n  SIGNUP_TERM_TYPES.forEach((type) => void load(type, locale));\n}, [load, locale]);\n\nconst retry = useCallback(\n  (type: ModalType) => {\n    void load(type, locale);\n  },\n  [load, locale],\n);\n\nreturn {\n  resources: resourcesByLocale[locale] ?? LOADING_RESOURCES,\n  retry,\n};"
     }
   ],
   "troubles": [
     {
+      "title": "ISR 캐시 쓰기 급증",
+      "steps": [
+        [
+          "증상",
+          "공개 페이지를 ISR로 바꾼 뒤 Vercel ISR Writes가 급증, 결제 주기 7일 만에 357만 건($14.27)"
+        ],
+        [
+          "조사",
+          "Observability 12시간 기준 구인 상세가 Writes 25K · Unique Paths 13K · Reads 1, 쓰기만 있고 읽기는 1건"
+        ],
+        [
+          "원인",
+          "id 암호화가 매번 랜덤 IV를 써 같은 게시물도 렌더링마다 상세 URL 토큰이 달라졌고, 크롤러가 새 URL을 따라갈 때마다 ISR 캐시를 새로 씀"
+        ],
+        [
+          "해결",
+          "IV를 HMAC-SHA256(key, domain:id) 앞 12바이트로 만들어 id당 토큰을 하나로 고정, 예전 랜덤 토큰 · 숫자 id URL은 proxy에서 정식 토큰 URL로 308 리다이렉트"
+        ],
+        [
+          "결과",
+          "게시물 상세 URL이 id당 하나만 존재, 토큰 포맷은 그대로라 기존 토큰도 복호화됨. 결정성 · 도메인 분리 · 예전 토큰 호환 테스트 4건 추가"
+        ]
+      ],
+      "metricLabel": "문제 시점 ISR Writes",
+      "metric": "357만 건",
+      "metricNote": "결제 주기 7일 · $14.27"
+    },
+    {
+      "title": "삭제 글의 거래 내역 제목 유실",
+      "steps": [
+        [
+          "증상",
+          "게시글을 삭제하면 그 글이 얽힌 거래가 거래 내역에서 실제 제목 대신 \"삭제된 게시글\"로 표시"
+        ],
+        [
+          "조사",
+          "소프트 삭제라 posts 행은 남아 있는데 null이 나오는 이유를 추적. 이어서 거래가 걸린 글이 30일 뒤 실제로 지워지는지 Supabase SQL Editor에서 pg_constraint로 FK 삭제 규칙을 조회"
+        ],
+        [
+          "원인",
+          "RLS를 받는 일반 클라이언트로 posts(title)을 조인해 삭제된 글이 조회 정책에 걸러짐. transactions_post_id_fkey는 NO ACTION이라 거래가 걸린 글은 정리 cron의 하드 삭제가 FK 위반으로 막힘"
+        ],
+        [
+          "해결",
+          "관리자 클라이언트로 우회하는 임시 수정을 되돌리고, 거래 생성 시점에 제목을 transactions.post_title에 스냅샷 저장. FK는 SET NULL로 변경"
+        ],
+        [
+          "결과",
+          "posts 조인 없이 거래 내역 · 후기에서 제목 표시, 거래가 걸린 글도 30일 뒤 하드 삭제 가능"
+        ]
+      ],
+      "metricLabel": "transactions FK 삭제 규칙",
+      "metric": "SET NULL",
+      "metricNote": "NO ACTION → SET NULL · 제목은 스냅샷 저장"
+    },
+    {
+      "title": "로그아웃 확인창이 헤더에 갇힘",
+      "steps": [
+        [
+          "증상",
+          "로그아웃 버튼을 누르면 확인창이 화면 정중앙이 아니라 헤더 영역 안에 갇혀서 뜸"
+        ],
+        [
+          "조사",
+          "커밋 이력으로 시점을 좁힘. 모달을 header 안에 넣은 커밋(6/14)에서는 정상, 모바일 헤더 스크롤 숨김을 넣은 커밋(6/17)부터 발생"
+        ],
+        [
+          "원인",
+          "position: fixed 요소는 조상에 transform이 있으면 뷰포트가 아니라 그 조상 박스 기준으로 배치됨. 스크롤 숨김용 translate-y가 헤더를 transform 조상으로 만듦"
+        ],
+        [
+          "해결",
+          "ConfirmModal을 createPortal로 document.body 직속에 렌더링(mounted 가드). 헤더 밖 Fragment로 빼는 안은 호출부마다 회피해야 해 채택하지 않음"
+        ],
+        [
+          "결과",
+          "데스크탑 드롭다운 · 모바일 메뉴 모두 확인창이 화면 정중앙에 표시, 같은 모달을 쓰는 게시글 삭제 확인창도 정상"
+        ]
+      ],
+      "metricLabel": "수정 범위",
+      "metric": "1곳",
+      "metricNote": "ConfirmModal만 수정 · 호출부 변경 없음"
+    },
+    {
       "title": "Storage Egress 한도 초과",
       "steps": [
         [
-          "문제",
+          "증상",
           "시연용 봇 계정과 목업 게시글을 대량 등록하다 Supabase Storage Egress 무료 한도를 넘김"
         ],
         [
           "원인",
-          "cacheControl을 지정하지 않아 CDN 캐시가 1시간마다 만료되고 원본에서 다시 전송"
+          "폰 카메라 원본(수 MB)을 압축 없이 저장, 공용 이미지 컴포넌트의 loading=eager 하드코딩으로 화면 밖 이미지까지 즉시 다운로드, cacheControl 미지정으로 CDN 캐시가 1시간마다 만료"
         ],
         [
           "해결",
-          "업로드 전 canvas로 압축(WebP, 미지원 시 JPEG), 대표 이미지에만 priority, 고유 경로 이미지에만 CDN 캐시 1년"
+          "업로드 전 canvas로 리사이즈 + WebP 변환(미지원 시 JPEG), eager 제거로 lazy loading 복원, 고유 경로 이미지에만 CDN 캐시 1년"
         ],
         [
           "결과",
@@ -286,52 +534,412 @@
       "metricNote": "390MB → 64MB · 같은 조건 재검증"
     },
     {
-      "title": "읽은 채팅의 안 읽음 배지가 남음",
+      "title": "모임 생성 모달이 늦게 뜸",
       "steps": [
         [
-          "문제",
-          "대화방을 닫거나 목록으로 돌아가도 안 읽음 숫자 배지가 사라지지 않고, 새로고침해도 그대로"
+          "증상",
+          "모바일 칸토 Go에서 번개모임 만들기 버튼을 누르면 모달이 0.4초 이상 늦게 등장"
+        ],
+        [
+          "조사",
+          "React Profiler로 모달 서브트리를 재니 마운트 70~95ms 뒤 연쇄 리렌더(nested-update)가 3회 이어져 첫 페인트까지 600~700ms(dev). 중첩 APIProvider 제거, 장소 자동완성 제거는 변화 없음. CPU 6배 스로틀에서는 지연이 6초까지 늘어 재현이 분명해짐"
         ],
         [
           "원인",
-          "읽음 처리는 방에 들어갈 때 한 번뿐인데, 머무는 동안 온 메시지가 수신자 카운터를 계속 +1"
+          "ResponsiveSelect가 모바일 버튼과 데스크탑 Radix Select를 둘 다 마운트하고 CSS로만 숨김. 모달 안 7개의 Radix Select가 모바일에서도 마운트되며 각각의 layout effect가 연쇄 리렌더를 일으킴"
         ],
         [
           "해결",
-          "방을 나갈 때(언마운트)도 읽음 처리를 다시 호출하고, 뒤로가기 순간 목록 상태를 낙관적으로 0으로 갱신"
+          "matchMedia 기반 useIsMobile(useSyncExternalStore)로 화면 크기에 맞는 한쪽만 마운트. 서버 스냅샷은 false로 두어 하이드레이션 불일치 방지"
         ],
         [
           "결과",
-          "대화 중 뒤로가기 · 모달 닫기 · 새로고침 모두 배지가 즉시 사라짐"
+          "마운트 70~95ms → 17ms, 연쇄 리렌더 3회 → 0회. 같은 컴포넌트를 쓰는 구인 작성 페이지도 함께 개선"
         ]
       ],
-      "metricLabel": "배지가 사라지는 시점",
-      "metric": "즉시",
-      "metricNote": "Realtime 이벤트(수백 ms~수 초)를 기다리지 않음"
+      "metricLabel": "클릭 → 모달 표시",
+      "metric": "~50ms",
+      "metricNote": "400~700ms → 약 50ms · 로그인 상태 실측"
     },
+    {
+      "title": "모달이 좌상단에 떴다가 점프",
+      "steps": [
+        [
+          "증상",
+          "데스크탑 칸토 Go에서 모임 만들기 모달이 좌상단(+ 버튼 근처)에 떴다가 중앙으로 점프"
+        ],
+        [
+          "조사",
+          "애니메이션 중간 시점에 getComputedStyle로 translate와 transform을 실측(1280×800). translate -50% -50%와 transform matrix(…, -280, -360)가 동시에 걸려 모달 중심이 (352, 40), 중앙은 (632, 400)"
+        ],
+        [
+          "원인",
+          "Tailwind v4의 -translate-* 유틸리티는 transform이 아니라 별도의 translate 속성을 만듦. modalPopIn 키프레임의 transform: translate(-50%, -50%)와 합성되어 애니메이션 0.3초 동안 이동량이 -100%로 이중 적용"
+        ],
+        [
+          "해결",
+          "modalPopIn · modalPopOut 키프레임에서 translate를 빼고 scale · opacity만 애니메이션. 중앙 정렬은 상시 적용되는 translate 속성이 유지"
+        ],
+        [
+          "결과",
+          "애니메이션 중간과 종료 시점의 모달 중심 좌표가 같음(중앙 고정). 모바일 슬라이드 애니메이션은 translate 0과 합성되어 영향 없음"
+        ]
+      ],
+      "metricLabel": "애니메이션 중 이동량",
+      "metric": "-100% → -50%",
+      "metricNote": "translate 속성과 keyframe transform의 이중 적용 제거"
+    },
+    {
+      "title": "약관 페이지 1~5초 지연",
+      "steps": [
+        [
+          "증상",
+          "배포 환경에서 약관 페이지가 최소 1초 ~ 최대 5초 걸려 열림. 약관 탭을 옮길 때마다 Notion API를 다시 호출해 로딩이 반복"
+        ],
+        [
+          "조사",
+          "Network 탭에서 약관 페이지 진입 시 6개 약관 타입이 동시에 fetch되는 것을 확인. generateStaticParams를 넣고 빌드해도 /terms/[type]이 Dynamic(ƒ)으로 남는 것을 빌드 출력으로 확인"
+        ],
+        [
+          "원인",
+          "탭이 모두 화면에 보여 Next.js Link가 6개 링크를 자동 prefetch. Server Component라 클릭마다 RSC 요청이 Notion 호출로 이어짐. next-intl이 cookies()로 로케일을 읽어 정적 생성이 막힘"
+        ],
+        [
+          "해결",
+          "prefetch={false}로 클릭 시에만 요청. 서버 렌더링을 포기하고 클라이언트에서 받아 localStorage에 10시간 캐시. staleTimes는 모든 동적 라우트에 적용되어 기각, URL 기반 i18n은 라우팅 전체 변경이라 보류"
+        ],
+        [
+          "결과",
+          "10시간 안의 재방문 · 탭 이동 · 새로고침은 서버 요청 없이 localStorage에서 표시"
+        ]
+      ],
+      "metricLabel": "개선 전 약관 로딩",
+      "metric": "1~5초",
+      "metricNote": "배포 환경 · 이후 10시간 클라이언트 캐시"
+    },
+    {
+      "title": "proxy의 인증 분기가 돌지 않음",
+      "steps": [
+        [
+          "증상",
+          "proxy에서 갱신된 세션 쿠키가 응답에 실리지 않고, 정지 사용자 차단 분기도 실행되지 않음"
+        ],
+        [
+          "원인",
+          "redirectIfAuthenticated가 async 함수인데 await 없이 호출해 항상 Promise(truthy)를 받음. 바로 아래의 if (redirectResponse) return이 매번 실행되어 그 뒤 코드에 도달하지 못함"
+        ],
+        [
+          "해결",
+          "동기 함수 redirectByAuth로 바꿔 리다이렉트가 없으면 null을 반환. 리다이렉트 응답에도 갱신된 세션 쿠키를 실어 보내는 withCookies 추가"
+        ],
+        [
+          "결과",
+          "세션 쿠키 갱신과 정지 사용자 차단이 의도대로 동작. 정지 여부 조회는 작성 경로에서만 수행"
+        ]
+      ],
+      "metricLabel": "원인",
+      "metric": "await 누락",
+      "metricNote": "async 함수의 반환값은 항상 truthy인 Promise"
+    },
+    {
+      "title": "신고 모달을 열면 406 오류",
+      "steps": [
+        [
+          "증상",
+          "신고 버튼을 눌러 모달이 열릴 때 콘솔에 406 오류. 모든 상세 페이지에서 발생"
+        ],
+        [
+          "원인",
+          "이미 신고한 게시물인지 확인하는 조회에 single()을 사용. single()은 결과가 정확히 1건일 때만 쓰는 것인데, 신고한 적이 없으면 0건"
+        ],
+        [
+          "해결",
+          "maybeSingle()로 바꿔 0건도 정상 결과로 처리"
+        ]
+      ],
+      "metricLabel": "변경",
+      "metric": "maybeSingle()",
+      "metricNote": "single() → maybeSingle() · 0건 허용"
+    },
+    {
+      "title": "이미지 검수가 404로 실패",
+      "steps": [
+        [
+          "증상",
+          "업로드 이미지 AI 검수가 404로 실패"
+        ],
+        [
+          "원인",
+          "검수에 쓰던 Groq 모델(llama-4-scout)이 종료됨"
+        ],
+        [
+          "해결",
+          "모델을 qwen/qwen3.8-27b로 교체하고 README · 작업기록의 모델 표기를 함께 갱신"
+        ]
+      ],
+      "metricLabel": "교체한 검수 모델",
+      "metric": "qwen3.8-27b",
+      "metricNote": "종료된 llama-4-scout에서 교체"
+    },
+    {
+      "title": "한글 파일명 이미지 업로드 실패",
+      "steps": [
+        [
+          "증상",
+          "중고거래 · 부동산 글에서 파일명이 한글인 이미지를 올리면 업로드 실패"
+        ],
+        [
+          "원인",
+          "Supabase Storage 저장 경로에 원본 파일명을 그대로 넣음"
+        ],
+        [
+          "해결",
+          "구인구직과 같은 타임스탬프.확장자 형식으로 경로를 변경"
+        ]
+      ],
+      "metricLabel": "저장 경로",
+      "metric": "타임스탬프.확장자",
+      "metricNote": "원본 파일명 제거 · 구인구직과 같은 형식"
+    }
+  ],
+  "mistakes": [
     {
       "title": "요청마다 서버가 도는 공개 페이지",
       "steps": [
         [
-          "문제",
-          "로그인 여부와 무관한 공개 페이지까지 요청마다 함수가 실행되어 Vercel 사용량이 빠르게 늘어남"
+          "처음 설계",
+          "루트 레이아웃이 세션 · 공지를 요청마다 읽어 모든 페이지가 동적 렌더링, 언어는 쿠키로만 구분. 6월에 약관 페이지 정적 생성이 쿠키 로케일 때문에 막히는 것을 확인했지만 라우팅 전체 변경이라 미룸"
         ],
         [
-          "원인",
-          "루트 레이아웃이 세션·공지를 요청마다 읽어 모든 페이지가 동적 렌더링, 언어는 쿠키로만 구분"
+          "드러난 문제",
+          "로그인 여부와 무관한 공개 페이지까지 요청마다 함수가 실행되어, 봇이 상세 페이지를 순회하자 Vercel 사용량이 한도를 넘김"
         ],
         [
-          "해결",
-          "로케일을 URL 경로로 옮기고 루트 레이아웃의 요청별 데이터를 제거, 공개 페이지를 정적/ISR로 전환하고 AI 크롤러 차단"
+          "다시 설계",
+          "로케일을 URL 경로로 옮기고 루트 레이아웃의 요청별 데이터를 제거, 공개 페이지를 정적/ISR로 전환하고 AI 크롤러 차단. proxy는 세션 쿠키가 없는 요청에 Supabase 호출을 하지 않음"
         ],
         [
           "결과",
-          "/main 1분 · 상세 5분 · 약관 1일 ISR, 사람마다 다른 부분만 클라이언트에서 처리"
+          "/main 1분 · 상세 5분 · 약관 1일 ISR, 좋아요 · 작성자 여부 · 조회수처럼 사람마다 다른 부분만 클라이언트에서 처리"
         ]
       ],
-      "metricLabel": "공개 페이지 렌더링",
-      "metric": "ISR",
-      "metricNote": "요청마다 실행 → 미리 만든 페이지를 캐시에서 응답"
+      "lesson": ""
+    },
+    {
+      "title": "단순한 요청 제한에 Redis 도입",
+      "steps": [
+        [
+          "처음 설계",
+          "로그인 실패 제한과 AI 챗봇 요청 제한을 Upstash Redis의 IP당 카운터 + TTL로 구현"
+        ],
+        [
+          "드러난 문제",
+          "단순한 요구에 외부 인프라와 환경변수가 늘었고, Redis 장애 시 예외 처리 없이 로그인 · 챗봇 실패로 이어지는 구조. TTL 경계에서 카운트가 우회될 수 있음"
+        ],
+        [
+          "다시 설계",
+          "Supabase 테이블에 실패 시각을 한 줄씩 쌓고 최근 15분 안의 기록 수를 세는 슬라이딩 윈도우로 교체, 남은 행은 pg_cron으로 정리. 서버 메모리 카운터 안은 서버리스에서 방어가 뚫린다는 AI 검증을 받고 폐기"
+        ],
+        [
+          "결과",
+          "Redis 의존성을 제거하고 Supabase로 일원화. 응답은 10회 측정 평균 121.9ms → 247.8ms로 느려지는 것을 확인하고 진행"
+        ]
+      ],
+      "lesson": "도입 당시 라이브러리를 충분히 검토하지 않았고, Redis를 추가해 장애 지점만 늘었을 뿐 안정성에는 기여하지 못했다고 판단했습니다."
+    },
+    {
+      "title": "페이지만 막은 관리자 권한 검사",
+      "steps": [
+        [
+          "처음 설계",
+          "권한 관리 페이지는 super_admin 전용으로 보호했지만, 그 페이지의 Server Action은 호출자를 확인하지 않고 서비스 롤 클라이언트로 users.role · 관리자 팀 · 팀 권한을 변경"
+        ],
+        [
+          "드러난 문제",
+          "Server Action은 페이지와 별개로 호출될 수 있어, Action ID만 알면 누구나 자신을 super_admin으로 올릴 수 있었음. 회원 검색도 검사 없이 이메일을 반환"
+        ],
+        [
+          "다시 설계",
+          "파일의 액션 10개 모두 진입 시 requireSuperAdmin()을 호출해 DB에 닿기 전에 거부. export된 액션 목록과 테스트 대상 목록이 일치하는지 검사해, 검사 없는 액션이 추가되면 테스트가 실패"
+        ],
+        [
+          "결과",
+          "비로그인 · 일반 admin 호출이 거부되는지 확인하는 테스트 32개 추가, 수정 전 코드에서 실패하는 것을 확인. 같은 유형의 다른 관리자 액션은 범위에서 제외해 명세 문서에 기록"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "읽은 채팅의 안 읽음 배지가 남음",
+      "steps": [
+        [
+          "처음 설계",
+          "읽음 처리는 방에 들어갈 때 한 번뿐인데, 머무는 동안 온 메시지가 수신자 카운터를 계속 +1"
+        ],
+        [
+          "드러난 문제",
+          "대화방을 닫거나 목록으로 돌아가도 안 읽음 숫자 배지가 사라지지 않고, 새로고침해도 그대로"
+        ],
+        [
+          "다시 설계",
+          "방을 나갈 때(언마운트)도 읽음 처리를 다시 호출하고, 뒤로가기 순간 목록 상태를 낙관적으로 0으로 갱신"
+        ],
+        [
+          "결과",
+          "대화 중 뒤로가기 · 모달 닫기에서 배지가 즉시 사라지고, 새로고침해도 다시 나타나지 않음"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "실패해도 되돌리지 않는 권한 토글",
+      "steps": [
+        [
+          "처음 설계",
+          "팀 권한 토글만 서버 응답을 기다리지 않고 상태를 먼저 바꾼 뒤 mutate를 호출, onError는 없음. 다른 mutation은 onSuccess에서만 반영. 팀 목록과 상세도 한 컴포넌트에서 내부 state로 분기"
+        ],
+        [
+          "드러난 문제",
+          "권한 저장이 실패해도 화면은 이미 바뀐 채로 남음"
+        ],
+        [
+          "다시 설계",
+          "onError에서 이전 권한으로 롤백. TeamsTab을 목록 · 상세 뷰로 나누고 selectedTeamId만 들고 teams.find로 최신 팀을 파생해 상태 이중 동기화 제거"
+        ],
+        [
+          "결과",
+          "상태 · 뮤테이션을 훅 6개로 빼 컴포넌트에는 렌더링만 남김. 훅이 각자 한 컴포넌트에서만 쓰여, _hooks 폴더를 없애고 list · create · teams 도메인 폴더로 다시 옮김"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "화면 전체를 차지한 채팅 페이지",
+      "steps": [
+        [
+          "처음 설계",
+          "채팅을 /chat 라우트의 페이지 하나로 구현"
+        ],
+        [
+          "드러난 문제",
+          "화면 전체가 하나의 채팅방이 되어 사용감을 해침. 데스크탑은 아래쪽에 채팅 영역이 보이는 것으로 충분하다고 판단"
+        ],
+        [
+          "다시 설계",
+          "항상 마운트되는 플로팅 위젯으로 교체. 모바일은 전체화면 오버레이, 데스크탑은 소형 패널, 목록과 채팅방은 패널 안에서 전환(페이지 이동 없음)"
+        ],
+        [
+          "결과",
+          "/chat 라우트와 관련 코드 제거. 알림 클릭과 채팅하기 버튼이 해당 채팅방으로 위젯을 여는 방식으로 연동"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "읽고 +1 하던 안 읽음 카운터",
+      "steps": [
+        [
+          "처음 설계",
+          "메시지를 저장할 때 안 읽음 카운터의 현재 값을 읽어 +1 한 값으로 갱신. 동시 전송 시 카운트가 누락될 수 있음을 알았지만 1:1 채팅이라 허용 범위로 판단"
+        ],
+        [
+          "드러난 문제",
+          "메시지가 동시에 들어오면 카운트가 어긋남. 결제 시스템 메시지도 같은 방식으로 카운터를 올리고 있어 경로가 둘로 늘어남"
+        ],
+        [
+          "다시 설계",
+          "DB 함수 increment_unread를 RPC로 호출해 증가를 DB 안에서 원자적으로 처리"
+        ],
+        [
+          "결과",
+          "메시지 전송과 결제 시스템 메시지 두 경로 모두 읽기 없이 RPC 한 번으로 카운터를 올림"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "버튼만 눌러도 생기는 빈 채팅방",
+      "steps": [
+        [
+          "처음 설계",
+          "채팅하기 버튼을 누르는 시점에 기존 채팅방이 없으면 chats 테이블에 바로 INSERT"
+        ],
+        [
+          "드러난 문제",
+          "메시지를 한 건도 보내지 않아도 채팅 목록에 빈 채팅방이 남음"
+        ],
+        [
+          "다시 설계",
+          "버튼 클릭은 채팅방 열기, 첫 메시지 전송은 DB 생성으로 분리. 조회 함수는 없으면 null을 반환하고, 새 채팅은 메타데이터만 스토어에 담아 chatId 없이 화면을 엶"
+        ],
+        [
+          "결과",
+          "첫 메시지 전송 때 채팅방 생성과 메시지 저장을 한 서버 액션에서 처리, INSERT 전에 기존 채팅방을 다시 확인. 메시지를 보내지 않으면 DB 변경 없음"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "바로 지우던 회원 탈퇴",
+      "steps": [
+        [
+          "처음 설계",
+          "탈퇴 API가 세션을 검증한 뒤 auth.admin.deleteUser로 계정을 즉시 삭제"
+        ],
+        [
+          "다시 설계",
+          "같은 PR에서 30일 유예를 두는 소프트 삭제로 변경. 탈퇴 요청 시 deleted_at만 기록하고 거래성 게시글을 비공개 처리, 30일 뒤 pg_cron 함수가 FK 순서대로 영구 삭제"
+        ],
+        [
+          "결과",
+          "유예 기간에는 로그인이 유지되고 배너 · 프로필에서 탈퇴 철회 가능, 철회하면 게시글 복구. 탈퇴 예정 계정은 글쓰기 · 찜하기 차단"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "props 28개를 받는 구인글 폼",
+      "steps": [
+        [
+          "처음 설계",
+          "구인글 작성 폼을 2페이지로 나눴지만 Page1 하나가 props 28개를 그대로 받음. 기본정보 · 근무조건 · 업무내용 · 우대사항과 모달 상태까지 320줄 한 컴포넌트에 있고, 제출 로직 170줄도 인라인"
+        ],
+        [
+          "드러난 문제",
+          "필드 하나만 바뀌어도 Page1 전체가 리렌더되고, 필드를 추가 · 삭제하면 부모와 자식을 모두 고쳐야 함. 코드만 봐서는 컴포넌트가 화면의 어느 영역을 담당하는지 알 수 없음"
+        ],
+        [
+          "다시 설계",
+          "섹션 컴포넌트로 나눠 props drilling을 없애고, 두 페이지의 공통 틀은 FormStepBoundary로 통합. 제출 로직은 submitJobPost.ts로 옮겨 이름 붙은 함수로 쪼갬"
+        ],
+        [
+          "결과",
+          "1차 분리 뒤에도 세 섹션의 props가 13 · 8 · 18개로 7개를 넘어, 필드 그룹 단위로 한 번 더 나누고 job-info · company-info 폴더로 정리"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "같은 공지를 세 번 받는 배너",
+      "steps": [
+        [
+          "처음 설계",
+          "루트 레이아웃이 서버에서 공지를 불러 내려주는데, 헤더의 UnifiedBanner와 GoNoticeIcon이 마운트 때 같은 API를 각자 다시 요청. GoNoticeIcon은 CSS로만 숨겨져 데스크톱에서도 요청을 보냄"
+        ],
+        [
+          "드러난 문제",
+          "페이지 로드마다 같은 데이터를 서버 1회 + 브라우저 최대 2회 받음. 활성 공지 필터 로직도 두 컴포넌트에 중복"
+        ],
+        [
+          "다시 설계",
+          "공지를 언어별 queryKey로 캐싱하는 공용 훅 useActiveNotices 추가. 서버에서 받은 공지를 initialData로 쓰고 staleTime 5분, 게시 기간 필터는 select로 이동"
+        ],
+        [
+          "결과",
+          "두 컴포넌트가 직접 fetch하던 로직을 공용 훅으로 교체. 이후 공개 페이지 ISR 전환 때 루트 레이아웃의 공지 조회 자체를 없애고 5분 ISR 공개 API로 옮김"
+        ]
+      ],
+      "lesson": ""
     }
   ],
   "architecture": {
@@ -341,9 +949,9 @@
     "flow": "../diagrams/kanto-flow.html"
   },
   "next": {
-    "label": "Frontie",
-    "href": "FrontieDetail.dc.html",
-    "logo": "../assets/frontie-logo.svg",
-    "slug": "frontie"
+    "label": "레시비",
+    "href": "RecibiDetail.dc.html",
+    "logo": "../assets/recibi-logo.png",
+    "slug": "recibi"
   }
 }

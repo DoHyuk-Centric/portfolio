@@ -1,7 +1,9 @@
 "use client";
 
+import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { GithubIcon } from "@/components/portfolio/github-icon";
 import { Marquee } from "@/components/portfolio/marquee";
 import { Mascot } from "@/components/portfolio/mascot";
 import { SectionTitle } from "@/components/portfolio/section-title";
@@ -123,9 +125,11 @@ function CopyButton({ copied, onCopy }: { copied: boolean; onCopy: () => void })
           onCopy();
           drip.play("copy");
         }}
-        className="relative h-[52px] cursor-pointer rounded-full border-0 bg-[#EEEEEE] px-6 font-[inherit] text-[16px] font-semibold text-[#111111] transition-colors duration-200 group-hover:bg-white"
+        aria-label={copied ? "이메일 복사됨" : "이메일 복사"}
+        className="relative inline-flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#EEEEEE] px-6 font-[inherit] text-[16px] font-semibold whitespace-nowrap text-[#111111] transition-colors duration-200 group-hover:bg-white"
       >
-        {copied ? "복사됨 ✓" : "이메일 복사"}
+        {copied ? <Check size={18} strokeWidth={2.2} aria-hidden="true" /> : <Copy size={18} strokeWidth={2.2} aria-hidden="true" />}
+        <span>{copied ? "복사됨" : "이메일"}</span>
       </button>
     </span>
   );
@@ -172,12 +176,10 @@ function ContactCard() {
           <CopyButton copied={copied} onCopy={copy} />
           <a
             href={GITHUB_URL}
-            className="group/gh inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-[#3A3A3A] bg-transparent px-6 text-[16px] font-semibold tracking-[-0.01em] whitespace-nowrap text-[#EEEEEE] no-underline transition-[background-color,transform] duration-200 ease-expo hover:-translate-y-px hover:bg-[#2A2A2A]"
+            className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-[#3A3A3A] bg-transparent px-6 text-[16px] font-semibold tracking-[-0.01em] whitespace-nowrap text-[#EEEEEE] no-underline transition-[background-color,transform] duration-200 ease-expo hover:-translate-y-px hover:bg-[#2A2A2A]"
           >
+            <GithubIcon size={18} />
             <span>GitHub</span>
-            <span aria-hidden="true" className="inline-block transition-transform duration-[250ms] ease-expo group-hover/gh:translate-x-[3px]">
-              →
-            </span>
           </a>
         </div>
       </div>

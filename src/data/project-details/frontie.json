@@ -13,7 +13,7 @@
     "tagline": "최신 프론트엔드도 정확하게 답하는 학습용 AI 채팅",
     "links": [
       {
-        "label": "서비스 보기",
+        "label": "Live",
         "href": "https://frontie-topaz.vercel.app",
         "primary": true
       },
@@ -33,75 +33,59 @@
   "leads": [],
   "groups": [
     {
+      "title": "최신 기술 변경점",
+      "items": [
+        "Gemini API",
+        "시스템 프롬프트 주입",
+        "키워드 매칭"
+      ],
+      "desc": "질문에 맞는 최신 변경점을 골라 프롬프트에 주입"
+    },
+    {
       "title": "스트리밍 응답",
-      "where": "/api/chat",
       "items": [
         "Route Handler",
         "Gemini REST API",
-        "SSE → NDJSON",
+        "NDJSON",
         "ReadableStream",
-        "AbortController",
-        "사유별 오류 코드"
-      ]
-    },
-    {
-      "title": "최신 기술 변경점",
-      "where": "lib/tech-context",
-      "items": [
-        "시스템 프롬프트 주입",
-        "키워드 매칭",
-        "변경점 135개",
-        "전후 비교 평가 스크립트"
-      ]
+        "AbortController"
+      ],
+      "desc": "답변을 실시간으로 받아 그리고, 끊긴 사유를 구분해 안내"
     },
     {
       "title": "대화 관리",
-      "where": "/chat/[id] · 사이드 메뉴",
       "items": [
-        "URL 동적 라우팅",
+        "App Router 동적 라우팅",
         "Zustand persist",
-        "LocalStorage",
-        "대화방별 동시 응답",
-        "이미지 첨부"
-      ]
+        "localStorage"
+      ],
+      "desc": "대화마다 주소를 갖고, 여러 대화에서 동시에 답변 수신"
     },
     {
       "title": "답변 렌더링",
-      "where": "메시지 · 코드 블록",
       "items": [
         "React Markdown",
         "Shiki",
         "next/dynamic",
         "remark-gfm",
         "rehype-raw"
-      ]
+      ],
+      "desc": "마크다운과 코드 강조를 필요할 때만 불러와 표시"
     },
     {
       "title": "접근성",
-      "where": "/accessibility · 설정 모달",
       "items": [
-        "aria-live 알림",
-        "단축키 설정",
-        "숨김 제목 이동",
-        "답변 구성 요약",
-        "Web Audio 알림음"
-      ]
-    },
-    {
-      "title": "성능 · 디자인",
-      "where": "전체 화면",
-      "items": [
-        "React.memo",
-        "useMemo",
-        "Tailwind CSS v4 토큰",
-        "next-themes 다크 모드"
-      ]
+        "WAI-ARIA",
+        "aria-live",
+        "Web Audio API"
+      ],
+      "desc": "스크린리더 알림과 단축키로 키보드만으로 사용"
     }
   ],
   "stories": [
     {
       "title": "최신 기술 변경점 주입",
-      "lead": "최근 질문 2개에서 키워드를 찾아 관련 변경점을 최대 10개만 시스템 프롬프트에 넣습니다.",
+      "lead": "최근 질문 2개에서 키워드를 찾아 관련 변경점을 최대 10개만 시스템 프롬프트에 넣습니다. 오늘 날짜도 함께 알려 학습 시점 이후에 나온 버전을 출시 예정으로 오해하지 않게 했습니다.",
       "results": [
         {
           "v": "135개",
@@ -130,11 +114,11 @@
         ]
       ],
       "file": "build-prompt.server.ts",
-      "code": "export function selectTechUpdates(messages) {\n  const text = recentUserText(messages);  // 최근 질문 2개\n  return updates\n    .map((update) => ({ update, score: update.keywords\n      .filter((k) => matchesKeyword(text, k)).length }))\n    .filter(({ score }) => score > 0)\n    .sort((a, b) => b.score - a.score)\n    .slice(0, MAX_INJECTED_UPDATES)          // 10개\n    .map(({ update }) => update);\n}"
+      "code": "function matchesKeyword(text: string, keyword: string) {\n  const normalized = keyword.toLowerCase().trim();\n  if (normalized.length < MIN_KEYWORD_LENGTH || GENERIC_KEYWORDS.has(normalized)) return false;\n  if (!isAsciiWord(normalized)) return text.includes(normalized);\n  return new RegExp(`(?<![a-z0-9])${escapeRegExp(normalized)}(?![a-z0-9])`).test(text);\n}\n\nexport function selectTechUpdates(messages: ChatMessage[], updates: TechUpdate[] = ALL_UPDATES) {\n  const text = recentUserText(messages);\n  if (!text) return [];\n  return updates\n    .map((update) => ({ update, score: update.keywords.filter((keyword) => matchesKeyword(text, keyword)).length }))\n    .filter(({ score }) => score > 0)\n    .sort((a, b) => b.score - a.score)\n    .slice(0, MAX_INJECTED_UPDATES)\n    .map(({ update }) => update);\n}"
     },
     {
       "title": "Frontie 전용 스트림 이벤트",
-      "lead": "Gemini의 SSE를 그대로 넘기지 않고 status · subtitle · text · done · error 이벤트로 바꿔, 응답을 준비하는 상태까지 화면에 보여 줍니다.",
+      "lead": "Gemini의 SSE를 그대로 넘기지 않고 status · subtitle · text · done · error 이벤트로 바꿔, 응답을 준비하는 상태까지 화면에 보여 줍니다. 모든 스트림은 done 또는 error(사유 코드)로 끝나고, 사용자에게 보이는 문구는 클라이언트 한 곳에서만 정합니다.",
       "results": [
         {
           "v": "done | error",
@@ -142,7 +126,7 @@
         },
         {
           "v": "7가지",
-          "k": "실패 사유 코드"
+          "k": "서버 실패 사유 코드"
         }
       ],
       "ai": [
@@ -163,7 +147,7 @@
         ]
       ],
       "file": "relay-gemini.server.ts",
-      "code": "send({ type: \"status\", value: \"thinking\" });\nfor await (const chunk of readGeminiChunks(body)) {\n  if (chunk.blockReason) throw new StreamFailure(\"POLICY_BLOCKED\");\n  if (chunk.thought) sendSubtitle(chunk.thought, send);\n  if (!chunk.text) continue;\n  if (!hasText) send({ type: \"status\", value: \"writing\" });\n  send({ type: \"text\", value: chunk.text });\n}\nsend(judgeOutcome(hasText, finishReason));  // done | error"
+      "code": "export async function relayGemini({ send, ...request }: RelayOptions) {\n  send({ type: \"status\", value: \"thinking\" });\n  const body = await requestGemini(request);\n\n  let hasText = false;\n  let finishReason: string | undefined;\n  for await (const chunk of readGeminiChunks(body)) {\n    if (chunk.blockReason) throw new StreamFailure(\"POLICY_BLOCKED\");\n    finishReason = chunk.finishReason ?? finishReason;\n    if (chunk.thought) sendSubtitle(chunk.thought, send);\n    if (!chunk.text) continue;\n    if (!hasText) {\n      hasText = true;\n      send({ type: \"status\", value: \"writing\" });\n    }\n    send({ type: \"text\", value: chunk.text });\n  }\n\n  if (finishReason && !isKnownFinishReason(finishReason)) {\n    console.warn(`[chat] 처음 보는 finishReason: ${finishReason} (글자 ${hasText ? \"있음\" : \"없음\"})`);\n  }\n  send(judgeOutcome(hasText, finishReason));\n}"
     },
     {
       "title": "여러 대화에서 동시에 답변 받기",
@@ -196,7 +180,122 @@
         ]
       ],
       "file": "stream-runner.client.ts",
-      "code": "if (countRunningStreams() >= MAX_CONCURRENT_STREAMS) { ... }\n\nconst controller = beginRequest(chatId);\nconst { encodedFiles, questionMessages } = await submitQuestion(...);\nstopDelayWatch = watchServerDelay(chatId);   // 5초 지연 안내\nconst body = await requestChat(questionMessages, encodedFiles, controller.signal);\nconst result = await receiveAnswer(body, chatId, questionMessages, stopDelayWatch);\nreturn finishWithAnswer(chatId, result);"
+      "code": "export async function startChatStream({ chatId, option, baseMessages }: StartOptions): Promise<SendResult | null> {\n  rememberRetry(chatId, { option, baseMessages });\n  if (countRunningStreams() >= MAX_CONCURRENT_STREAMS) {\n    await submitQuestion(chatId, option, baseMessages);\n    streams().patchStream(chatId, { status: \"error\", error: toErrorMessage(new ChatStreamError(\"TOO_MANY_STREAMS\")) });\n    return null;\n  }\n\n  const controller = beginRequest(chatId);\n  let stopDelayWatch = () => {};\n  try {\n    const { encodedFiles, questionMessages } = await submitQuestion(chatId, option, baseMessages);\n    stopDelayWatch = watchServerDelay(chatId);\n    const body = await requestChat(questionMessages, encodedFiles, controller.signal);\n    const result = await receiveAnswer(body, chatId, questionMessages, stopDelayWatch);\n    return finishWithAnswer(chatId, result);\n  } catch (reason) {\n    return finishWithFailure(chatId, reason, controller);\n  } finally {\n    stopDelayWatch();\n    releaseController(chatId, controller);\n  }\n}"
+    },
+    {
+      "title": "스크린리더 · 키보드 접근성",
+      "lead": "axe와 Lighthouse로 먼저 측정한 뒤 사이드 메뉴 포커스, 응답 완료 안내, 단축키를 고쳤습니다. 답변 전체를 자동으로 읽어 주는 대신 문단 · 코드 블록 · 표 개수만 알리고, 필요한 부분은 제목 이동 키와 단축키로 직접 찾아 듣게 했습니다.",
+      "results": [
+        {
+          "v": "94 → 100",
+          "k": "Lighthouse 접근성"
+        },
+        {
+          "v": "5 → 0",
+          "k": "axe 위반 노드"
+        }
+      ],
+      "ai": [],
+      "file": "answer-summary.client.ts",
+      "code": "// 답변 전체를 읽어 주는 대신 구성만 짧게 알려, 스크린리더 사용자가 원하는 부분으로 직접 이동하게 한다.\n// \"문단\"은 본문을 빈 줄로 나눠 세는 단순한 방식이라 제목과 목록도 한 문단으로 센다.\nexport function summarizeAnswer(markdown: string) {\n  const codeBlocks = Math.floor((markdown.match(/^```/gm) ?? []).length / 2);\n  const body = markdown.replace(/```[\\s\\S]*?```/g, \"\");\n  const tables = (body.match(TABLE_SEPARATOR) ?? []).length;\n  const paragraphs = body\n    .split(/\\n{2,}/)\n    .map((block) => block.trim())\n    .filter((block) => block && !block.startsWith(\"|\")).length;\n  const parts = [\n    paragraphs > 0 && `문단 ${paragraphs}개`,\n    codeBlocks > 0 && `코드 블록 ${codeBlocks}개`,\n    tables > 0 && `표 ${tables}개`,\n  ].filter(Boolean);\n  const hint = codeBlocks > 0 ? \" 제목 이동 키로 코드 블록을 찾을 수 있습니다.\" : \"\";\n  return `답변이 도착했습니다. ${parts.join(\", \")}.${hint}`;\n}"
+    },
+    {
+      "title": "하이라이터 · 마크다운 번들 분리",
+      "lead": "코드 하이라이터를 react-syntax-highlighter에서 Shiki로 바꾸고 마크다운 렌더러와 함께 동적 import로 초기 번들에서 떼어 냈습니다. 하이라이팅이 준비되기 전에는 기본 코드 블록을 먼저 보여 주고, MessageItem을 분리해 memo로 감쌌습니다.",
+      "results": [
+        {
+          "v": "48 → 75",
+          "k": "Lighthouse Performance"
+        }
+      ],
+      "ai": [],
+      "file": "MessageItem.tsx · CodeBlock.tsx",
+      "code": "// MessageItem.tsx\nconst ReactMarkdown = dynamic(() => import(\"react-markdown\"), { ssr: false });\nconst CodeBlock = dynamic(() => import(\"./CodeBlock\"), { ssr: false });\n\n// CodeBlock.tsx\n  useEffect(() => {\n    if (!isBlock) return;\n    const supported = [\"tsx\", \"typescript\", \"javascript\", \"python\", \"bash\", \"css\", \"json\", \"html\"];\n    const lang = supported.includes(language) ? language : \"text\";\n\n    import(\"shiki\").then(({ codeToHtml }) =>\n      codeToHtml(code, { lang, theme: \"one-dark-pro\" }).then(setHtml)\n    );\n  }, [code, language, isBlock]);\n\n  if (!html) {\n    return (\n      <>\n        <h4 className=\"sr-only\">{label}</h4>\n        <pre className=\"bg-code rounded-lg p-4 text-sm font-mono text-code-foreground my-2 overflow-x-auto\">\n          <code>{code}</code>\n        </pre>\n      </>\n    );\n  }"
+    },
+    {
+      "title": "파일 이름으로 실행 환경 구분",
+      "lead": "lib을 도메인 폴더로 나누고, 서버에서만 쓰는 파일에는 .server와 server-only를, 브라우저에서만 쓰는 파일에는 .client를 붙였습니다. 서버 전용 파일을 클라이언트가 가져오면 빌드가 실패합니다.",
+      "results": [
+        {
+          "v": ".server · .client",
+          "k": "실행 환경 접미사"
+        },
+        {
+          "v": "6개 파일",
+          "k": "server-only 적용"
+        }
+      ],
+      "ai": [],
+      "file": "lib/gemini/relay-gemini.server.ts",
+      "code": "import \"server-only\";\nimport { buildGeminiBody } from \"@/lib/gemini/build-body.server\";\nimport { isKnownFinishReason, judgeOutcome } from \"@/lib/gemini/judge-outcome.server\";\nimport { pickSubtitle } from \"@/lib/gemini/pick-subtitle.server\";\nimport { readGeminiChunks } from \"@/lib/gemini/read-chunks.server\";\nimport type { ChatMessage, EncodedFile, FrontieStreamEvent, StreamErrorCode } from \"@/types/chat\";"
+    },
+    {
+      "title": "Esc로 응답 중지",
+      "lead": "응답 중에 Esc를 누르면 답변을 멈춥니다. 사이드 메뉴나 접근성 설정 창이 열려 있을 때의 Esc는 그 창만 닫고, 한글 조합 중의 Esc는 조합 취소에만 쓰이게 했습니다.",
+      "results": [
+        {
+          "v": "Esc",
+          "k": "응답 중지"
+        },
+        {
+          "v": "isComposing",
+          "k": "한글 조합 중에는 무시"
+        }
+      ],
+      "ai": [],
+      "file": "hooks/useEscapeToStop.ts",
+      "code": "export function useEscapeToStop({ enabled, onStop }: Options) {\n  const onStopRef = useRef(onStop);\n  useEffect(() => {\n    onStopRef.current = onStop;\n  });\n\n  useEffect(() => {\n    if (!enabled) return;\n\n    const handleKeyDown = (event: KeyboardEvent) => {\n      if (event.key !== \"Escape\" || event.isComposing || event.defaultPrevented) return;\n      if ((event.target as HTMLElement | null)?.closest(\"[role='dialog']\")) return;\n      onStopRef.current();\n    };\n\n    window.addEventListener(\"keydown\", handleKeyDown);\n    return () => window.removeEventListener(\"keydown\", handleKeyDown);\n  }, [enabled]);\n}"
+    },
+    {
+      "title": "응답이 늦으면 지연 안내",
+      "lead": "서버가 5초 안에 응답 시작을 알리지 않으면 '서버 연결이 지연되고 있어요...'로 문구를 바꿉니다. 이미지 인코딩 시간은 빼도록 요청 직전에 타이머를 시작하고, 서버의 status 이벤트가 오면 해제합니다.",
+      "results": [
+        {
+          "v": "5초",
+          "k": "지연 안내 기준"
+        },
+        {
+          "v": "delayed",
+          "k": "클라이언트 전용 상태"
+        }
+      ],
+      "ai": [],
+      "file": "lib/chat/stream-runner.client.ts",
+      "code": "// ==================== 요청: 서버가 5초 안에 접수(thinking)를 알리지 않으면 지연 안내 ====================\nfunction watchServerDelay(chatId: number) {\n  const timer = setTimeout(() => {\n    if (streams().streams[chatId]?.status === \"thinking\") streams().patchStream(chatId, { status: \"delayed\" });\n  }, SERVER_DELAY_MS);\n  return () => clearTimeout(timer);\n}"
+    },
+    {
+      "title": "브랜드 디자인 토큰",
+      "lead": "로고 색(#030213)을 기준으로 라이트 · 다크 색상 토큰을 정의하고, brand · bubble-user · code 전용 토큰과 타이포 단계(display ~ micro)를 추가했습니다. 하드코딩된 색상과 px 값을 토큰으로 바꿔 dark: 중복 클래스를 없앴습니다.",
+      "results": [
+        {
+          "v": "5단계",
+          "k": "타이포 display ~ micro"
+        },
+        {
+          "v": "10개 파일",
+          "k": "하드코딩 값을 토큰으로 교체"
+        }
+      ],
+      "ai": [],
+      "file": "app/globals.css",
+      "code": "  --font-sans: var(--font-geist-sans), \"Apple SD Gothic Neo\", \"Malgun Gothic\", system-ui, sans-serif;\n  --font-mono: var(--font-geist-mono), ui-monospace, monospace;\n  --font-heading: var(--font-sans);\n\n  --text-display: 1.5rem;\n  --text-display--line-height: 2rem;\n  --text-display--font-weight: 600;\n  --text-title: 1rem;\n  --text-title--line-height: 1.5rem;\n  --text-title--font-weight: 500;\n  --text-body: 0.875rem;\n  --text-body--line-height: 1.375rem;\n  --text-caption: 0.8125rem;\n  --text-caption--line-height: 1.125rem;\n  --text-micro: 0.75rem;\n  --text-micro--line-height: 1rem;\n  --text-micro--font-weight: 500;\n\n  --color-brand: var(--brand);\n  --color-bubble-user: var(--bubble-user);\n  --color-bubble-user-foreground: var(--bubble-user-foreground);\n  --color-code: var(--code);"
+    },
+    {
+      "title": "키를 눌러 바꾸는 단축키",
+      "lead": "접근성 설정 창에서 키를 직접 눌러 단축키를 바꿉니다. 물리 키(code)로 다뤄 한글 입력 상태에서도 같게 동작하고, Shift만 곁들인 조합과 이미 쓰고 있는 조합은 받지 않습니다.",
+      "results": [
+        {
+          "v": "3개",
+          "k": "바꿀 수 있는 단축키"
+        },
+        {
+          "v": "Alt+KeyJ",
+          "k": "물리 키 기준 문자열"
+        }
+      ],
+      "ai": [],
+      "file": "lib/accessibility/shortcut.client.ts",
+      "code": "// Ctrl·Alt·Shift·Meta 같은 수식 키만 누른 경우에는 단축키가 아니므로 null이다.\nexport function comboFromEvent(event: KeyEventLike): string | null {\n  if (MODIFIER_CODES.has(event.code)) return null;\n  const parts = [\n    event.ctrlKey && \"Ctrl\",\n    event.altKey && \"Alt\",\n    event.shiftKey && \"Shift\",\n    event.metaKey && \"Meta\",\n  ].filter(Boolean);\n  return [...parts, event.code].join(\"+\");\n}\n\n// Shift만 곁들인 조합은 글자 입력과 구분되지 않아 단축키로 쓰지 않는다.\nexport function hasRequiredModifier(combo: string) {\n  return /(^|\\+)(Ctrl|Alt|Meta)\\+/.test(combo);\n}"
     }
   ],
   "troubles": [
@@ -204,7 +303,7 @@
       "title": "스크롤하면 스트리밍 응답이 멈춤",
       "steps": [
         [
-          "문제",
+          "증상",
           "답변이 스트리밍되는 도중 메시지 영역을 스크롤하면 응답이 멈춘 것처럼 보임"
         ],
         [
@@ -225,52 +324,312 @@
       "metricNote": "전체 페이지 → 메시지 목록만"
     },
     {
+      "title": "다크 모드 토글 하이드레이션 오류",
+      "steps": [
+        [
+          "증상",
+          "사이드 메뉴의 다크 모드 토글에서 하이드레이션 오류 발생"
+        ],
+        [
+          "원인",
+          "서버는 사용자의 테마를 몰라 aria-pressed 값을 정할 수 없는데, resolvedTheme으로 바로 계산해 붙임"
+        ],
+        [
+          "해결",
+          "useSyncExternalStore로 서버 · 첫 렌더링과 그 이후를 구분해, 브라우저에서 처음 그린 뒤에만 aria-pressed를 붙임"
+        ],
+        [
+          "결과",
+          "하이드레이션 오류 해결"
+        ]
+      ],
+      "metricLabel": "aria-pressed",
+      "metric": "첫 렌더링 뒤",
+      "metricNote": "서버 · 첫 렌더링에서는 속성 생략"
+    },
+    {
+      "title": "숨김 제목이 만든 페이지 스크롤",
+      "steps": [
+        [
+          "증상",
+          "메시지 영역이 아니라 페이지 전체에 스크롤이 생김"
+        ],
+        [
+          "원인",
+          "숨김 제목(sr-only)은 absolute로 배치되는데, 스크롤 영역에 relative가 없어 제목이 영역 밖으로 나감"
+        ],
+        [
+          "해결",
+          "메시지 스크롤 영역에 relative 추가"
+        ],
+        [
+          "결과",
+          "숨김 제목이 스크롤 영역 안에 머물러 페이지 스크롤이 사라짐"
+        ]
+      ],
+      "metricLabel": "스크롤 영역",
+      "metric": "relative",
+      "metricNote": "클래스 하나 추가"
+    },
+    {
+      "title": "응답 중 입력창 포커스 소실",
+      "steps": [
+        [
+          "증상",
+          "응답 중 · 후에 입력창 포커스가 사라짐(이슈 #31 측정 기준)"
+        ],
+        [
+          "원인",
+          "응답 중 입력창을 disabled로 두었고, disabled는 포커스를 잃게 함"
+        ],
+        [
+          "해결",
+          "disabled 대신 readOnly로 두어 응답 중에도 포커스 유지"
+        ],
+        [
+          "결과",
+          "응답 중에도 입력창에 포커스가 남음"
+        ]
+      ],
+      "metricLabel": "응답 중 입력창",
+      "metric": "readOnly",
+      "metricNote": "disabled → readOnly"
+    },
+    {
+      "title": "기본 단축키가 다른 프로그램과 겹침",
+      "steps": [
+        [
+          "증상",
+          "마지막 답변 읽기에 쓰려던 Alt + R, Ctrl + Alt + R이 실제 PC에서 다른 프로그램과 겹침"
+        ],
+        [
+          "해결",
+          "기본값을 NVDA · Chrome · Edge 공식 문서에서 쓰지 않는 Alt + J · Alt + I로 정하고, 사용자가 키를 눌러 바꿀 수 있게 함. 눌러도 반응이 없으면 다른 프로그램이 쓰는 키임을 안내"
+        ],
+        [
+          "결과",
+          "기본값을 바꿀 때 저장된 옛 값이 남지 않도록 저장 버전과 마이그레이션도 추가"
+        ]
+      ],
+      "metricLabel": "마지막 답변 읽기",
+      "metric": "Alt + J",
+      "metricNote": "Alt + R → Alt + J"
+    },
+    {
+      "title": "좁은 화면에서 깨지는 표",
+      "steps": [
+        [
+          "증상",
+          "360px 화면에서 마크다운 표가 글자 단위로 깨짐(이슈 #31 측정 기준)"
+        ],
+        [
+          "해결",
+          "표를 가로 스크롤 영역으로 감싸고 칸에 최소 폭을 지정. 키보드로도 스크롤할 수 있게 tabIndex와 region 역할을 주고, 긴 URL은 줄바꿈 허용"
+        ],
+        [
+          "결과",
+          "좁은 화면에서는 표를 가로로 스크롤해 읽음"
+        ]
+      ],
+      "metricLabel": "측정 화면 폭",
+      "metric": "360px",
+      "metricNote": "이슈 #31 측정 기준"
+    },
+    {
+      "title": "Geist 폰트가 적용되지 않음",
+      "steps": [
+        [
+          "증상",
+          "next/font로 불러온 Geist 폰트가 화면에 적용되지 않음"
+        ],
+        [
+          "원인",
+          "@theme의 --font-sans가 var(--font-sans)로 자기 자신을 참조. next/font가 만든 변수는 --font-geist-sans"
+        ],
+        [
+          "해결",
+          "--font-sans를 var(--font-geist-sans)와 한글 대체 글꼴 순서로 지정"
+        ],
+        [
+          "결과",
+          "Geist 폰트 적용"
+        ]
+      ],
+      "metricLabel": "--font-sans",
+      "metric": "--font-geist-sans",
+      "metricNote": "자기 참조 제거"
+    },
+    {
+      "title": "라이트 모드에서 흐린 답변 글자",
+      "steps": [
+        [
+          "증상",
+          "라이트 테마에서 AI 답변 글자가 흐려 잘 보이지 않음"
+        ],
+        [
+          "원인",
+          "답변 본문에 prose-invert가 테마와 무관하게 항상 걸려 있었음"
+        ],
+        [
+          "해결",
+          "사용자 말풍선에는 prose-invert, 답변에는 dark:prose-invert만 적용"
+        ],
+        [
+          "결과",
+          "라이트 모드 답변은 기본 prose 색으로 표시"
+        ]
+      ],
+      "metricLabel": "답변 본문",
+      "metric": "dark:prose-invert",
+      "metricNote": "prose-invert를 다크 모드에서만"
+    },
+    {
+      "title": "마크다운 글자 크기 초기화",
+      "steps": [
+        [
+          "증상",
+          "AI 답변의 마크다운에서 글자 크기가 모두 기본값으로 초기화됨"
+        ],
+        [
+          "원인",
+          "Tailwind가 요소의 기본 스타일을 초기화"
+        ],
+        [
+          "해결",
+          "@tailwindcss/typography를 설치하고 globals.css에 플러그인으로 등록"
+        ]
+      ],
+      "metricLabel": "추가한 플러그인",
+      "metric": "typography",
+      "metricNote": "@tailwindcss/typography"
+    },
+    {
+      "title": "Turbopack에서 안 되는 번들 분석",
+      "steps": [
+        [
+          "증상",
+          "@next/bundle-analyzer가 Turbopack에서 동작하지 않음"
+        ],
+        [
+          "해결",
+          "@next/bundle-analyzer와 cross-env, next.config의 분석 설정을 제거"
+        ]
+      ],
+      "metricLabel": "제거한 의존성",
+      "metric": "2개",
+      "metricNote": "@next/bundle-analyzer · cross-env"
+    }
+  ],
+  "mistakes": [
+    {
       "title": "끊긴 답변이 정상 완료로 보임",
       "steps": [
         [
-          "문제",
-          "시간 초과나 연결 끊김으로 스트림이 중간에 끝나도 정상 완료처럼 처리됨"
+          "처음 설계",
+          "서버는 정상 종료에만 done을 보내고 시간 초과 때는 아무 이벤트 없이 스트림을 닫음. 클라이언트는 done을 확인하지 않고 스트림이 닫히면 완료로 처리"
         ],
         [
-          "원인",
-          "스트림이 어떻게 끝났는지 서버가 알려 주지 않아, 클라이언트는 연결이 닫히면 모두 완료로 봄"
+          "드러난 문제",
+          "45초 시간 초과는 이유 없이 조용히 끝나고, 연결이 끊겨 잘린 답변은 완료된 것처럼 보이며 완료 알림까지 나감"
         ],
         [
-          "해결",
-          "서버는 모든 종료 경로에서 done 또는 error(사유 코드)를 보내고, 클라이언트는 done 없이 끝나면 실패로 처리"
+          "다시 설계",
+          "스트림의 끝을 done 또는 error(사유 코드) 둘 중 하나로 정하고, done 없이 끝나면 실패로 처리"
         ],
         [
           "결과",
-          "시간 초과 · 차단 · 빈 응답 · 요청 과다를 구분해 안내하고, 길이 한도로 잘린 답변은 안내 문구로 표시"
+          "끊긴 답변이 완료로 표시되지 않고 실패 사유가 안내됨"
         ]
       ],
-      "metricLabel": "실패 사유 구분",
-      "metric": "7가지",
-      "metricNote": "TIMEOUT · POLICY_BLOCKED · EMPTY_RESPONSE 등"
+      "lesson": ""
     },
     {
-      "title": "Lighthouse 성능 48점",
+      "title": "대화 선택을 activeId로만 관리",
       "steps": [
         [
-          "문제",
-          "Lighthouse 성능 점수가 48점으로 측정됨"
+          "처음 설계",
+          "대화를 고르면 Zustand의 activeId만 바꾸고, activeId를 대화 목록과 함께 LocalStorage에 저장"
         ],
         [
-          "원인",
-          "코드 하이라이터와 마크다운 렌더러가 초기 번들에 포함되고, 메시지가 바뀔 때마다 목록 전체가 다시 그려짐"
+          "드러난 문제",
+          "첫 화면에 들어오면 항상 이전 대화로 이동하고, URL이 바뀌지 않아 새로고침 · 뒤로 가기 · 직접 링크에서 화면과 선택 상태가 어긋날 수 있었음"
         ],
         [
-          "해결",
-          "react-syntax-highlighter를 Shiki로 교체해 동적 import, ReactMarkdown · CodeBlock을 next/dynamic으로 분리, MessageItem memo"
+          "다시 설계",
+          "대화 ID를 /chat/[id] 경로에 두고 URL을 상태의 기준으로 삼음. 저장된 목록에 있는 ID만 activeId에 반영하고 없는 ID는 /chat으로 이동, activeId는 저장 대상에서 제외"
         ],
         [
           "결과",
-          "같은 페이지 재측정에서 75점"
+          "URL, 대화 목록, 현재 선택 상태가 같은 대화를 가리킴"
         ]
       ],
-      "metricLabel": "Lighthouse Performance",
-      "metric": "48 → 75",
-      "metricNote": "번들 분리 · 동적 import · memo"
+      "lesson": ""
+    },
+    {
+      "title": "설정을 두 곳에 따로 저장",
+      "steps": [
+        [
+          "처음 설계",
+          "모델 · 창의성 · 언어 설정을 설정 모달은 LocalStorage에, 요청에 쓰는 값은 Zustand persist에 따로 저장하고 기본값도 서로 다르게 둠(모달은 gemini · 70, 저장소는 cerebras · 0.7)"
+        ],
+        [
+          "드러난 문제",
+          "화면에 보이는 설정 값과 실제 요청에 쓰이는 값이 어긋남. Cerebras 무료 플랜 종료와 Groq 모델 접근 불가로 고를 수 있는 모델도 Gemini만 남음"
+        ],
+        [
+          "다시 설계",
+          "설정 모달과 settingsStore를 삭제하고 Gemini 단일 모델, 한국어 답변, temperature 0.3으로 고정"
+        ],
+        [
+          "결과",
+          "8개 파일에서 258줄을 삭제하고, 모델별 이미지 첨부 분기도 함께 제거"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "응답 길이를 토큰 상한으로 제한",
+      "steps": [
+        [
+          "처음 설계",
+          "설정에 응답 길이 항목을 두고 그 값을 maxOutputTokens로 넘김(요청 기본값 512)"
+        ],
+        [
+          "드러난 문제",
+          "답변이 도착하다가 토큰 상한에 걸려 중간에 잘림"
+        ],
+        [
+          "다시 설계",
+          "응답 길이 설정과 maxOutputTokens를 제거"
+        ],
+        [
+          "결과",
+          "이후 길이 한도로 잘린 답변은 done에 truncated를 담아 안내 문구로 표시"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "Chat 컴포넌트에 몰린 로직",
+      "steps": [
+        [
+          "처음 설계",
+          "Chat.tsx 한 파일(219줄)에 메시지 상태와 저장소 동기화, 스트리밍 요청과 NDJSON 해석, 중지 · 재시도, 파일 base64 변환, 화면을 함께 둠"
+        ],
+        [
+          "드러난 문제",
+          "화면 그리기 · 상태 관리 · 외부 요청 · 접근성 처리가 섞여 코드를 읽고 고치기 어려움"
+        ],
+        [
+          "다시 설계",
+          "컴포넌트는 화면 조립, 훅은 상태와 부수 효과, lib는 입력과 출력만 있는 계산을 맡는 세 층으로 분리. 동작은 바꾸지 않음"
+        ],
+        [
+          "결과",
+          "스트림 처리를 useChatStream 훅과 lib로 옮기고 Chat.tsx에는 화면 조립만 남김"
+        ]
+      ],
+      "lesson": ""
     }
   ],
   "architecture": {
@@ -280,9 +639,9 @@
     "flow": "../diagrams/frontie-flow.html"
   },
   "next": {
-    "label": "markdown-block-preview",
-    "href": "MbpDetail.dc.html",
-    "logo": "../assets/markdown-block-preview-logo.png",
-    "slug": "markdown-block-preview"
+    "label": "Kanto",
+    "href": "KantoDetail.dc.html",
+    "logo": "../assets/kanto-logo.png",
+    "slug": "kanto"
   }
 }

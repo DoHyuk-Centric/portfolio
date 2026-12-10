@@ -10,100 +10,148 @@
     "award": "",
     "period": "2026.08 ~ 2026.09 · 개인",
     "title": "개인 블로그 v2",
-    "tagline": "MDX 파일로 쓰고 정적 페이지로 배포하는 Next.js 기술 블로그",
+    "tagline": "글 파일로 쓰고 정적 페이지로 배포하는 개인 기록용 블로그",
     "links": [
       {
         "label": "GitHub",
         "href": "https://github.com/DoHyuk-Centric/DoHyuk.dev",
         "primary": true
+      },
+      {
+        "label": "Live",
+        "href": "https://dohyuk-centric.github.io/DoHyuk.dev/",
+        "primary": false
       }
     ],
-    "notice": "",
+    "notice": "원래 주소인 DoHyuk.dev의 배포가 중단되어, 현재는 GitHub Pages로 잠시 주소를 이전하였습니다.",
+    "noticeIcon": "info",
     "shot": "../assets/blog-v2-shot.webp",
-    "shotAlt": "개인 블로그 v2 글 상세 화면, 채팅 렌더링 문제 글",
+    "shotAlt": "개인 블로그 v2 글 상세 화면, AI 바이브톤 글",
     "stats": [],
-    "problem": "서버 · DB · 관리자까지 직접 만든 블로그였지만, 기록용 블로그에 방문자 상호작용은 필요 없었습니다.",
-    "problemSub": "DB와 관리자 기능을 걷어내고, MDX 파일을 빌드 때 읽어 GitHub Pages에 올리는 정적 블로그로 바꿨습니다."
+    "problem": "글을 쓰고 기록하는 데에 필요한 최소한의 기능으로 만들었습니다.",
+    "problemSub": "목표는 가벼운 블로그를 만드는 것이었고, 따라서 서버와 DB는 모두 제외해 MDX 파일로만 작성할 수 있도록 했습니다."
   },
   "leads": [],
   "groups": [
     {
-      "title": "홈 · 글 목록",
-      "where": "/ · /[year]",
+      "title": "글 작성 · 표시",
       "items": [
-        "메이슨리 카드",
-        "대표 글 카드",
-        "연도별 라우팅",
-        "generateStaticParams"
-      ]
+        "MDX",
+        "Shiki"
+      ],
+      "desc": "글을 파일로 쓰면 코드 강조와 표 · 목록 스타일이 적용된 페이지로 표시"
     },
     {
-      "title": "카테고리",
-      "where": "/category/[category]",
+      "title": "목록 디자인",
       "items": [
-        "헤더 드롭다운",
-        "카테고리 필수값 검증",
-        "빌드 실패로 오타 차단"
-      ]
+        "Masonry 레이아웃",
+        "CSS 다단"
+      ],
+      "desc": "사진 비율이 서로 다른 글 카드를 벽돌처럼 쌓아 보여 주고, 카테고리별로 나눠 탐색"
     },
     {
-      "title": "글 상세 · MDX",
-      "where": "/[year]/[slug]",
+      "title": "자동 배포",
       "items": [
-        "next-mdx-remote",
-        "remark-gfm",
-        "rehype-pretty-code",
-        "Shiki 언어 목록 고정"
-      ]
+        "GitHub Pages",
+        "GitHub Actions"
+      ],
+      "desc": "코드를 올리면 정적 파일로 빌드해 자동으로 배포"
     },
     {
-      "title": "이미지 파이프라인",
-      "where": "scripts/sync-images",
+      "title": "이미지 자동 변환",
       "items": [
         "sharp",
-        "WebP 변환",
-        "최대 1600px",
-        "커버 이미지 필수",
-        "next/image"
+        "WebP"
+      ],
+      "desc": "커밋할 때 글에 넣은 이미지를 가벼운 형식으로 자동 변환"
+    },
+    {
+      "title": "커밋 전 검사",
+      "items": [
+        "Playwright",
+        "Vitest"
+      ],
+      "desc": "커밋할 때 빌드와 테스트를 돌려 깨진 상태가 올라가지 않도록 차단"
+    }
+  ],
+  "notes": [
+    {
+      "title": "필요하지 않은 기능부터 만든 설계",
+      "stages": [
+        {
+          "tab": "설계 실수",
+          "paragraphs": [
+            "기록용 블로그에 필요하지 않은 관리자 · 방명록 기능부터 만들다가, 설계를 처음부터 다시 했습니다.",
+            "처음에는 DB에 글을 저장하고 관리자 화면에서 글을 관리하는 블로그로 설계했습니다. 방명록과 댓글, 항상 켜 두는 서버 배포까지 계획에 넣었습니다.",
+            "관리자 대시보드와 글 관리, 휴지통 화면을 만들던 중, 혼자 기록하는 블로그에 방문자와 주고받는 기능은 필요하지 않다는 것을 알게 되었습니다.",
+            "**글을 파일로 저장소에 두고, 코드를 올리면 발행되는 방식으로 다시 설계**했습니다. 관리자, 방명록, 조회수 기능과 서버를 모두 제거했습니다.",
+            "이번 일을 통해서 기능을 만들기 전에 그 기능이 정말 필요한지부터 따져야 한다는 것을 배웠습니다."
+          ]
+        }
       ]
     },
     {
-      "title": "테스트 · 커밋 검증",
-      "where": ".husky · CI",
-      "items": [
-        "Vitest",
-        "Testing Library",
-        "Playwright 3개 브라우저",
-        "husky pre-commit",
-        "GitHub Actions"
+      "title": "배포한 사이트에서만 깨지는 이미지",
+      "stages": [
+        {
+          "tab": "트러블슈팅",
+          "paragraphs": [
+            "배포한 사이트에서만 글 속 이미지가 보이지 않았습니다.",
+            "배포한 사이트는 주소 뒤에 저장소 이름이 붙는 하위 경로에서 열립니다. 이미지 주소 앞에도 이 경로를 붙여야 하는데, 이미지를 쓰는 곳마다 직접 붙이도록 만들어 두었습니다.",
+            "그 결과 대표 글 카드와 로고에만 적용되어 있었고, 글 본문의 이미지와 글 상세의 커버 이미지에는 빠져 있었습니다. 개발 환경에는 하위 경로가 없어 문제가 드러나지 않았습니다.",
+            "**글 본문의 이미지가 모두 같은 이미지 컴포넌트를 거치도록 바꿔, 경로가 자동으로 붙게** 했습니다. 본문 이미지도 커버 이미지처럼 한 폴더에 모아 같은 변환 규칙을 적용했습니다."
+          ]
+        }
       ]
     },
     {
-      "title": "정적 배포",
-      "where": "GitHub Pages",
-      "items": [
-        "output: 'export'",
-        "basePath",
-        "serve-out 정적 서버",
-        "Pages 배포 워크플로"
+      "title": "우연히 통과하던 브라우저 테스트",
+      "stages": [
+        {
+          "tab": "트러블슈팅",
+          "paragraphs": [
+            "세 가지 브라우저 테스트가, 실제로는 설치하지 않은 브라우저의 캐시 덕에 통과하고 있었습니다.",
+            "저장소 구조를 정리한 뒤, 자동 검사에서 세 브라우저 중 두 브라우저의 테스트가 실행 파일을 찾지 못해 실패했습니다.",
+            "자동 검사 설정은 브라우저를 하나만 설치하도록 되어 있었습니다. 그동안은 이전에 저장된 캐시에 세 브라우저가 모두 남아 있어 우연히 통과하고 있었습니다.",
+            "**설치 단계에서 브라우저를 따로 지정하지 않고, 테스트 설정에 적힌 세 브라우저를 그대로 설치하도록** 고쳤습니다.",
+            "이번 문제를 통해서 통과했다는 결과만 믿지 않고, 왜 통과하는지도 확인해야 한다는 것을 배웠습니다."
+          ]
+        }
       ]
     },
     {
-      "title": "디자인 시스템",
-      "where": "전체 페이지",
-      "items": [
-        "CSS Modules",
-        "디자인 토큰",
-        "Stylelint 하드코딩 금지",
-        "Pretendard",
-        "EmptyState · IconButton"
+      "title": "앱 하나에 맞지 않는 저장소 구조",
+      "stages": [
+        {
+          "tab": "설계 실수",
+          "paragraphs": [
+            "앱이 하나뿐인데 여러 앱을 관리하는 구조로 시작해, 뒤늦게 걷어냈습니다.",
+            "화면과 서버를 서로 다른 앱으로 나누고, 여러 앱을 함께 관리하는 도구까지 붙여 시작했습니다.",
+            "서버를 없애기로 하면서 앱이 하나만 남았고, 여러 앱을 위한 구조와 도구는 관리할 것만 늘렸습니다. 실제로 서버 앱은 파일 세 개가 전부였습니다.",
+            "**앱을 저장소 맨 위로 옮기고, 여러 앱을 위한 설정을 모두 제거**했습니다."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Windows에서 쓴 글만 읽지 못하는 문제",
+      "stages": [
+        {
+          "tab": "트러블슈팅",
+          "paragraphs": [
+            "Windows 에디터로 쓴 글에서만 제목과 날짜를 읽지 못했습니다.",
+            "글 파일 맨 위에는 제목과 날짜 같은 정보를 적습니다. Windows 에디터로 저장한 글에서는 이 정보를 읽지 못했습니다.",
+            "Windows는 줄바꿈을 다른 운영체제와 다른 문자로 저장하는데, 정보를 읽는 코드가 한 가지 줄바꿈만 가정하고 있었습니다.",
+            "**읽기 전에 줄바꿈을 한 가지로 통일**해 해결했습니다. 같은 문제가 다시 생기지 않도록 Windows 줄바꿈으로 된 글을 읽는 테스트도 추가했습니다."
+          ]
+        }
       ]
     }
   ],
   "stories": [
     {
       "title": "DB 블로그를 정적 MDX 블로그로 전환",
-      "lead": "",
+      "lead": "SQLite와 관리자 CRUD로 설계했던 블로그를, 방문자 상호작용이 필요 없는 기록용이라는 목적에 맞춰 MDX 파일과 git으로 발행하는 정적 블로그로 바꿨습니다.",
       "results": [
         {
           "v": "88개 파일",
@@ -132,11 +180,11 @@
         ]
       ],
       "file": "src/lib/queries/posts.ts",
-      "code": "function readPost(slug, dir) {\n  const raw = fs.readFileSync(path.join(dir, slug, \"index.mdx\"), \"utf-8\");\n  const { data, content } = parseFrontmatter(raw);\n  // 카테고리가 빠졌거나 오타면 빌드를 멈춰 배포되지 않게\n  if (!isCategory(data.category)) {\n    throw new Error(`[posts] \"${slug}\" has invalid category`);\n  }\n  return { slug, ...data, content, coverImage: findCoverImage(dir, slug) };\n}"
+      "code": "function parseFrontmatter(raw: string): { data: Record<string, string>; content: string } {\n  const normalized = raw.replace(/\\r\\n/g, \"\\n\");\n  const match = normalized.match(/^---\\n([\\s\\S]*?)\\n---\\n?([\\s\\S]*)$/);\n  if (!match) return { data: {}, content: normalized };\n\n  const data: Record<string, string> = {};\n  for (const line of match[1].split(\"\\n\")) {\n    const separatorIndex = line.indexOf(\":\");\n    if (separatorIndex === -1) continue;\n    const key = line.slice(0, separatorIndex).trim();\n    const value = line\n      .slice(separatorIndex + 1)\n      .trim()\n      .replace(/^[\"']|[\"']$/g, \"\");\n    data[key] = value;\n  }\n  return { data, content: match[2] };\n}"
     },
     {
       "title": "커밋할 때 이미지 자동 최적화",
-      "lead": "",
+      "lead": "글 폴더에 넣은 원본 이미지를 최대 1600px WebP로 바꾸고 원본은 지우는 스크립트를 만들었습니다. dev · build 전과 pre-commit에서 실행해 변환 결과가 같은 커밋에 들어가게 했습니다.",
       "results": [
         {
           "v": "WebP · 1600px",
@@ -144,7 +192,7 @@
         },
         {
           "v": "pre-commit",
-          "k": "build → typecheck → test → e2e"
+          "k": "변환 결과를 같은 커밋에 포함"
         }
       ],
       "ai": [
@@ -165,52 +213,147 @@
         ]
       ],
       "file": "scripts/sync-images.mjs",
-      "code": "await sharp(rawPath)\n  .resize({ width: 1600, withoutEnlargement: true })\n  .webp({ quality: 80 })\n  .toFile(webpPath);\nfs.unlinkSync(rawPath);   // 원본은 지우고 webp만 남김\n\n# .husky/pre-commit\nnode scripts/sync-images.mjs && git add content/posts &&\npnpm build && pnpm typecheck && pnpm test && pnpm test:e2e"
+      "code": "// 한 디렉터리 안의 원본(jpg/png)을 webp로 최적화하고 원본은 지운 뒤,\n// 같은 상대 위치로 public 쪽 디렉터리에 복사한다.\nasync function syncImageDir(sourceDir, outDir) {\n  if (!fs.existsSync(sourceDir)) return;\n\n  const entries = fs.readdirSync(sourceDir);\n  const rawImages = entries.filter((name) => RAW_EXTENSIONS.includes(path.extname(name).toLowerCase()));\n\n  for (const rawImage of rawImages) {\n    const ext = path.extname(rawImage);\n    const basename = path.basename(rawImage, ext);\n    const rawPath = path.join(sourceDir, rawImage);\n    const webpPath = path.join(sourceDir, `${basename}.webp`);\n\n    await sharp(rawPath)\n      .resize({ width: MAX_WIDTH, withoutEnlargement: true })\n      .webp({ quality: 80 })\n      .toFile(webpPath);\n    fs.unlinkSync(rawPath);"
+    },
+    {
+      "title": "GitHub Pages 정적 배포",
+      "lead": "GitHub Pages에 올리기 위해 output: 'export'를 적용하고 동적 라우트에 generateStaticParams를 추가했습니다. next start를 쓸 수 없어 out/ 폴더를 서빙하는 정적 서버를 만들고 start와 E2E가 쓰게 했습니다.",
+      "results": [
+        {
+          "v": "output: 'export'",
+          "k": "Actions에서 빌드한 out/을 Pages에 배포"
+        },
+        {
+          "v": "basePath",
+          "k": "configure-pages의 base_path를 빌드에 주입"
+        }
+      ],
+      "ai": [],
+      "file": "scripts/serve-out.mjs",
+      "code": "// 정적 export 산출물(out/)을 서빙하는 로컬 서버. E2E와 `pnpm start`가 사용한다.\n// `next start`는 `output: \"export\"`에서 동작하지 않는다.\n// 요청 경로 해석은 GitHub Pages와 같게 맞춘다: /a -> a.html, /a/ -> a/index.html.\nconst OUT_DIR = path.join(process.cwd(), \"out\");\nconst PORT = Number(process.env.PORT ?? 3000);\n\nfunction resolveFile(urlPath) {\n  const filePath = path.normalize(path.join(OUT_DIR, decodeURIComponent(urlPath)));\n  if (!filePath.startsWith(OUT_DIR)) return null;\n\n  const candidates = [filePath, `${filePath}.html`, path.join(filePath, \"index.html\")];\n  return candidates.find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()) ?? null;\n}"
+    },
+    {
+      "title": "잘못 쓴 글은 빌드에서 차단",
+      "lead": "프런트매터의 category가 없거나 등록되지 않은 값이면 빌드를 실패시켜 오타가 배포되지 않게 했습니다. 카드 레이아웃이 사진을 전제로 해서 커버 이미지가 없는 글도 같은 방식으로 막았습니다.",
+      "results": [
+        {
+          "v": "category",
+          "k": "categories.ts에 등록된 값만 허용"
+        },
+        {
+          "v": "cover",
+          "k": "없으면 빌드 실패"
+        }
+      ],
+      "ai": [],
+      "file": "src/lib/queries/posts.ts",
+      "code": "function readPost(slug: string, dir: string): PostDetail {\n  const postDir = path.join(dir, slug);\n  const raw = fs.readFileSync(path.join(postDir, \"index.mdx\"), \"utf-8\");\n  const { data, content } = parseFrontmatter(raw);\n  // category는 필수다. 빠졌거나 등록되지 않은 값이면 빌드를 멈춰 오타가 배포되지 않게 한다.\n  if (!isCategory(data.category)) {\n    throw new Error(\n      `[posts] \"${slug}\" has invalid category \"${data.category ?? \"\"}\". Expected one of: ${CATEGORY_KEYS.join(\", \")}`,\n    );\n  }\n  return {\n    slug,\n    title: data.title ?? slug,\n    createdAt: data.createdAt ?? \"\",\n    category: data.category,\n    excerpt: data.excerpt,\n    featured: data.featured === \"true\",\n    coverImage: findCoverImage(postDir, slug),\n    content,\n  };\n}"
+    },
+    {
+      "title": "코드 블록 문법 강조",
+      "lead": "shiki와 rehype-pretty-code로 MDX 코드 블록을 강조합니다. 전체 언어를 한꺼번에 불러오지 않도록 언어를 8개로 고정하고, getSingletonHighlighter로 하이라이터를 한 번만 만들어 재사용합니다.",
+      "results": [
+        {
+          "v": "8개",
+          "k": "불러오는 언어"
+        },
+        {
+          "v": "싱글톤",
+          "k": "하이라이터 재사용"
+        }
+      ],
+      "ai": [],
+      "file": "src/lib/mdx/highlighter.ts",
+      "code": "// Explicit allowlist: loading every bundled Shiki language at once is what\n// caused a severe cold-start slowdown before. getSingletonHighlighter caches\n// the instance across calls, so this only pays the loading cost once per\n// process. Add a language here (and nowhere else) when a post needs it.\nconst LANGUAGES = [\"typescript\", \"tsx\", \"javascript\", \"jsx\", \"bash\", \"json\", \"css\", \"html\"] as const;\nconst THEME = \"github-light\";\n\nexport const rehypePrettyCodeOptions: RehypePrettyCodeOptions = {\n  theme: THEME,\n  keepBackground: true,\n  defaultLang: \"text\",\n  getHighlighter: () =>\n    getSingletonHighlighter({\n      langs: [...LANGUAGES],\n      themes: [THEME],\n    }),\n};"
+    },
+    {
+      "title": "카테고리별 글 목록",
+      "lead": "등록된 카테고리마다 /category/[category] 페이지를 정적으로 만들고 헤더 드롭다운으로 이동합니다. 정적 export라 등록되지 않은 값은 404가 됩니다.",
+      "results": [
+        {
+          "v": "2개",
+          "k": "문제해결 · 경험"
+        },
+        {
+          "v": "dynamicParams = false",
+          "k": "등록 안 된 카테고리는 404"
+        }
+      ],
+      "ai": [],
+      "file": "src/app/category/[category]/page.tsx",
+      "code": "// 정적 export라 등록된 카테고리 페이지만 빌드된다. 그 밖의 값은 404.\nexport const dynamicParams = false;\n\nexport function generateStaticParams() {\n  return CATEGORY_KEYS.map((category) => ({ category }));\n}\n\nexport default async function CategoryPage({\n  params,\n}: {\n  params: Promise<{ category: string }>;\n}) {\n  const { category } = await params;\n  const posts = getPostsByCategory(category as Category);\n\n  return (\n    <div>\n      <h2 className={styles.heading}>{CATEGORIES[category as Category].label}</h2>\n      <ListView posts={posts} />\n    </div>\n  );\n}"
+    },
+    {
+      "title": "MDX 본문 스타일과 GFM",
+      "lead": "전역 리셋 때문에 MDX 본문의 제목 · 목록 · 인용문 · 표에 스타일이 없던 것을 본문 전용 타이포그래피로 채웠습니다. remark-gfm을 연결해 표 · 취소선 · 체크리스트 · 각주도 렌더링합니다.",
+      "results": [
+        {
+          "v": "remark-gfm",
+          "k": "표 · 취소선 · 체크리스트 · 각주"
+        },
+        {
+          "v": "keep-all",
+          "k": "한글 줄바꿈"
+        }
+      ],
+      "ai": [],
+      "file": "src/app/[year]/[slug]/page.tsx",
+      "code": "      <div className={styles.content}>\n        <MDXRemote\n          source={post.content}\n          components={mdxComponents}\n          options={{\n            mdxOptions: {\n              remarkPlugins: [remarkGfm],\n              rehypePlugins: [[rehypePrettyCode, rehypePrettyCodeOptions]],\n            },\n          }}\n        />\n      </div>"
+    },
+    {
+      "title": "커밋 전 검증 훅",
+      "lead": "커밋할 때 pre-commit 훅에서 build → typecheck → 단위 테스트 → E2E를 돌립니다. E2E는 chromium · firefox · webkit 3개 프로젝트로 실행하고, 스테이징된 파일이 문서(*.md, docs/)뿐이면 건너뜁니다.",
+      "results": [
+        {
+          "v": "3개 브라우저",
+          "k": "Playwright E2E"
+        },
+        {
+          "v": "문서만 변경",
+          "k": "검증 건너뜀"
+        }
+      ],
+      "ai": [],
+      "file": ".husky/pre-commit",
+      "code": "CHANGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR)\n\nif echo \"$CHANGED_FILES\" | grep -qvE '(\\.md$|^docs/)'; then\n  echo \"Code changes detected — running build, typecheck, unit tests, and e2e tests...\"\n  # 게시글 원본 이미지를 리사이징/WebP로 변환하고, 그 결과(원본 삭제 + cover.webp 추가)를\n  # 같은 커밋에 포함시킨다. pnpm dev/build 없이 바로 커밋하는 경우를 위한 안전장치.\n  node scripts/sync-images.mjs && git add content/posts &&\n  # build가 가장 먼저다. Next.js가 .next/types에 생성하는 타입(LayoutProps 등)이 없으면\n  # typecheck가 실패하고, e2e도 next start로 앱을 띄우므로 빌드 산출물이 필요하다.\n  # (모노레포 시절에는 turbo.json의 dependsOn이 이 순서를 잡아주고 있었다)\n  pnpm build && pnpm typecheck && pnpm test && pnpm test:e2e\nelse\n  echo \"Only docs/markdown changed — skipping build/typecheck/test/e2e.\"\nfi"
+    },
+    {
+      "title": "토큰만 쓰게 하는 Stylelint",
+      "lead": "색 · 글자 크기 · 여백 · 모서리에 디자인 토큰 대신 리터럴 값을 쓰면 에디터에서 바로 경고가 뜨게 했습니다. stylelint-config-standard는 camelCase 클래스명 규칙과 충돌해 빼고, 토큰 강제 규칙만 남겼습니다.",
+      "results": [
+        {
+          "v": "8종",
+          "k": "토큰을 강제하는 속성"
+        },
+        {
+          "v": "8개 파일",
+          "k": "하드코딩 값을 토큰으로 치환"
+        }
+      ],
+      "ai": [],
+      "file": ".stylelintrc.json",
+      "code": "  \"plugins\": [\"stylelint-declaration-strict-value\"],\n  \"rules\": {\n    \"scale-unlimited/declaration-strict-value\": [\n      [\n        \"/color$/\",\n        \"font-size\",\n        \"font-weight\",\n        \"border-radius\",\n        \"gap\",\n        \"/^margin/\",\n        \"/^padding/\",\n        \"transition-duration\"\n      ],"
     }
   ],
   "troubles": [
     {
-      "title": "GitHub Pages에서 깨지는 본문 이미지",
+      "title": "빌드 전 타입체크가 실패",
       "steps": [
         [
-          "문제",
-          "도메인 없이 GitHub Pages에 올리자 마크다운으로 넣은 본문 이미지 경로가 깨짐"
+          "증상",
+          "CI의 typecheck 단계가 실패. 이후 turbo.json을 지우자 Cannot find name 'LayoutProps' 오류로 다시 깨짐"
         ],
         [
           "원인",
-          "Pages는 /<저장소명> 하위 경로로 배포되는데, 커버만 경로를 처리하고 본문 이미지는 규칙이 없었음"
+          "LayoutProps는 Next.js가 빌드할 때 .next/types에 만드는 타입이라, 빌드보다 먼저 도는 tsc는 찾지 못함"
         ],
         [
           "해결",
-          "NEXT_PUBLIC_BASE_PATH로 basePath를 주입하고, MDX img를 next/image + withBasePath 컴포넌트로 연결"
+          "처음에는 turbo의 typecheck에 dependsOn: build를 추가. turbo를 걷어낸 뒤에는 pre-commit과 CI에서 build를 가장 먼저 실행하도록 명시"
         ],
         [
           "결과",
-          "본문 이미지도 커버처럼 WebP로 바꿔 동기화하고, 서브 경로에서도 경로가 유지됨"
-        ]
-      ],
-      "metricLabel": "본문 이미지 경로",
-      "metric": "basePath",
-      "metricNote": "도메인 연결 시 빈 값으로 전환"
-    },
-    {
-      "title": "CI에서 타입체크가 실패",
-      "steps": [
-        [
-          "문제",
-          "로컬에서는 통과하던 타입체크가 CI에서 실패"
-        ],
-        [
-          "원인",
-          "Next.js가 빌드할 때 .next/types에 만드는 타입(LayoutProps 등)이 CI에는 아직 없었음"
-        ],
-        [
-          "해결",
-          "타입체크 전에 빌드를 먼저 실행하도록 CI와 pre-commit 순서를 바꿈"
-        ],
-        [
-          "결과",
-          "build → typecheck → 단위 테스트 → E2E 순서로 고정"
+          "build → typecheck → 단위 테스트 → E2E 순서로 고정. E2E에 필요한 빌드 산출물도 같은 빌드로 해결"
         ]
       ],
       "metricLabel": "검증 순서",
@@ -221,7 +364,7 @@
       "title": "캐시 덕에 통과하던 E2E",
       "steps": [
         [
-          "문제",
+          "증상",
           "모노레포를 평탄화한 뒤 CI에서 firefox · webkit E2E가 실행 파일을 찾지 못함"
         ],
         [
@@ -240,6 +383,182 @@
       "metricLabel": "CI E2E 브라우저",
       "metric": "3종",
       "metricNote": "chromium · firefox · webkit"
+    },
+    {
+      "title": "CRLF 글에서 프런트매터 누락",
+      "steps": [
+        [
+          "증상",
+          "Windows 에디터로 쓴 CRLF 줄바꿈 글에서 프런트매터 파싱이 실패"
+        ],
+        [
+          "원인",
+          "파서의 정규식이 줄바꿈을 \\n으로만 가정"
+        ],
+        [
+          "해결",
+          "파싱 전에 \\r\\n을 \\n으로 바꿔 정규화. Git이 커밋할 때 CRLF를 LF로 바꾸므로, 회귀 테스트의 CRLF 픽스처는 실행 시점에 만들어 씀"
+        ],
+        [
+          "결과",
+          "CRLF 파일도 제목 · 날짜 · 본문이 LF 파일과 같게 파싱됨"
+        ]
+      ],
+      "metricLabel": "회귀 테스트",
+      "metric": "CRLF 픽스처",
+      "metricNote": "실행 시점에 생성"
+    },
+    {
+      "title": "pre-commit에서만 늦는 E2E",
+      "steps": [
+        [
+          "증상",
+          "로컬 pre-commit에서 카테고리 이동 E2E가 기본 5초 타임아웃 안에 클릭 내비게이션을 끝내지 못하는 경우가 있음"
+        ],
+        [
+          "원인",
+          "build · typecheck · vitest 직후에 이어서 돌아 시스템 부하가 남아 있음"
+        ],
+        [
+          "해결",
+          "URL 확인 단계의 타임아웃을 10초로 늘림"
+        ]
+      ],
+      "metricLabel": "URL 확인 타임아웃",
+      "metric": "10초",
+      "metricNote": "기본 5초 → 10초"
+    },
+    {
+      "title": "Vitest에서 깨지는 import",
+      "steps": [
+        [
+          "증상",
+          "@/ 별칭으로 가져오는 모듈과 server-only를 쓰는 쿼리 모듈을 Vitest가 불러오지 못함"
+        ],
+        [
+          "원인",
+          "vitest.config에 @/ 경로 별칭이 등록돼 있지 않았고, server-only는 테스트 환경에서 mock 처리가 필요"
+        ],
+        [
+          "해결",
+          "vitest.config의 resolve.alias에 @ → src를 등록하고, vitest.setup에서 server-only를 빈 모듈로 mock"
+        ]
+      ],
+      "metricLabel": "고친 설정",
+      "metric": "alias · mock",
+      "metricNote": "vitest.config · vitest.setup"
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "쓰지 않을 관리자 화면부터 구현",
+      "steps": [
+        [
+          "처음 설계",
+          "SQLite와 관리자 CRUD, 방명록 · 댓글을 전제로 설계하고 EC2 상시 서버 배포까지 계획"
+        ],
+        [
+          "드러난 문제",
+          "관리자 대시보드 · 게시글 관리 · 휴지통 등을 mock 데이터 단계로 만들던 중, 개인 기록용 블로그에 방문자 상호작용이 필요 없다는 점을 다시 확인"
+        ],
+        [
+          "다시 설계",
+          "게시글을 MDX 파일로 저장소에 두고 git push로 발행하는 정적 방식으로 전환. 관리자 · 방명록 · 조회수를 제거"
+        ],
+        [
+          "결과",
+          "전환 커밋에서 88개 파일, 2,272줄 삭제. 배포도 EC2에서 GitHub Pages로 교체"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "하위 경로에서 깨지는 이미지",
+      "steps": [
+        [
+          "처음 설계",
+          "Pages는 /<저장소명> 하위 경로로 배포되는데, 이미지 경로는 호출부마다 withBasePath를 직접 붙이게 했고 대표 글 카드와 헤더 로고에만 적용. 본문 이미지는 규칙이 없었음"
+        ],
+        [
+          "드러난 문제",
+          "마크다운으로 넣은 본문 이미지가 하위 경로에서 깨졌고, 글 상세의 커버 이미지에도 접두사가 빠져 있었음"
+        ],
+        [
+          "다시 설계",
+          "MDX img를 next/image + withBasePath 컴포넌트로 연결하고, 본문 이미지는 images/ 폴더에 모아 커버처럼 WebP로 변환 · 동기화. 상세 커버에도 withBasePath 적용"
+        ],
+        [
+          "결과",
+          "본문 이미지에도 커버와 같은 변환 · 경로 규칙이 적용됨"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "앱 하나에 모노레포 구조",
+      "steps": [
+        [
+          "처음 설계",
+          "Next.js web 앱과 node:http · node:sqlite 기반 커스텀 server를 pnpm 워크스페이스로 나누고 Turborepo로 구성"
+        ],
+        [
+          "드러난 문제",
+          "Next.js 단독 구조로 가기로 하면서 apps/server를 폐기. 실제 apps/server는 파일 3개에 로직이 SELECT 한 줄뿐이었고, 앱이 하나만 남자 turbo · workspace 계층이 과잉이 됨"
+        ],
+        [
+          "다시 설계",
+          "apps/web을 저장소 루트로 옮기고(git mv로 이력 유지) package.json을 하나로 병합. turbo.json과 pnpm-workspace.yaml을 제거하고 pre-commit · CI는 pnpm 스크립트를 직접 호출"
+        ],
+        [
+          "결과",
+          "35개 파일 변경, 341줄 삭제. turbo의 dependsOn이 잡아 주던 실행 순서는 build를 가장 먼저 돌리도록 명시"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "하루 만에 지운 인기순 뷰",
+      "steps": [
+        [
+          "처음 설계",
+          "블로그 목록에 리스트 / 인기 뷰 토글을 두고 조회수 뱃지와 PopularView 골격을 만듦"
+        ],
+        [
+          "드러난 문제",
+          "개인 블로그 규모에서 조회수 기반 인기 뷰는 실익이 적다고 판단"
+        ],
+        [
+          "다시 설계",
+          "PopularView와 뷰 토글, 토글 전용 Badge, ControlBar의 3분할 grid를 제거하고 List 단독 구조로 단순화"
+        ],
+        [
+          "결과",
+          "14개 파일에서 210줄 삭제. mode 상태가 사라져 BlogListSection이 다시 서버 컴포넌트로 남음"
+        ]
+      ],
+      "lesson": ""
+    },
+    {
+      "title": "커버 경로를 글에 직접 입력",
+      "steps": [
+        [
+          "처음 설계",
+          "글을 content/posts/글.mdx 평면 구조로 두고, 커버는 프런트매터 coverImage에 public 경로를 직접 입력"
+        ],
+        [
+          "드러난 문제",
+          "글과 이미지가 서로 다른 폴더에 놓이고, 이미지 경로를 글마다 직접 적어야 함"
+        ],
+        [
+          "다시 설계",
+          "content/posts/슬러그/index.mdx + cover.* 폴더 구조로 바꾸고, coverImage 필드를 없애 cover.webp가 있는지로 자동 판별"
+        ],
+        [
+          "결과",
+          "글 폴더에 cover.*를 넣는 것만으로 커버가 지정됨"
+        ]
+      ],
+      "lesson": ""
     }
   ],
   "architecture": {
@@ -249,9 +568,9 @@
     "flow": "../diagrams/blog-v2-flow.html"
   },
   "next": {
-    "label": "레시비",
-    "href": "RecibiDetail.dc.html",
-    "logo": "../assets/recibi-logo.png",
-    "slug": "recibi"
+    "label": "Frontie",
+    "href": "FrontieDetail.dc.html",
+    "logo": "../assets/frontie-logo.svg",
+    "slug": "frontie"
   }
 }

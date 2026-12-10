@@ -18,6 +18,8 @@ import {
 import { usePlayOnReach } from "@/hooks/use-play-on-reach";
 import { useViewportSize, type ViewportSize } from "@/hooks/use-viewport-size";
 
+import { ToolsCard } from "./tools-card";
+
 // ==================== 치수: 화면 너비별 ====================
 const LAYOUT: Record<
   ViewportSize,
@@ -189,7 +191,9 @@ function ProjectRow({
 }) {
   const project = PROJECTS[projectKey];
   const tokens = tokenText(project.tokens);
-  const tokenLabel = project.tokens == null ? "AI 토큰 기록 없음" : `AI 토큰 ${tokens}`;
+  // 기록이 없는 프로젝트는 사용량 칸을 아예 그리지 않는다
+  const hasTokens = project.tokens != null;
+  const tokenLabel = hasTokens ? `AI 토큰 ${tokens}` : null;
   const enterDelay = `${dimmed || hover ? 0 : delay.toFixed(2)}s`;
 
   return (
@@ -238,13 +242,10 @@ function ProjectRow({
             </span>
           )}
         </span>
-        <span className="mt-0.5 block truncate text-[13px] text-ink-3">{project.desc}</span>
       </span>
-      <span className="flex items-center gap-2">
+      {hasTokens && (
         <span className="flex flex-col items-end gap-1">
-          <span className="font-jua text-[15px] leading-none" style={{ color: project.tokens == null ? "#B4B4B4" : "#202020" }}>
-            {tokens}
-          </span>
+          <span className="font-jua text-[15px] leading-none text-ink">{tokens}</span>
           <span className="block h-1 w-11 overflow-hidden rounded-full bg-[#F2E6E0]">
             <span
               className="block h-full rounded-full bg-[linear-gradient(90deg,#FFC53D,#D77757)]"
@@ -255,18 +256,7 @@ function ProjectRow({
             />
           </span>
         </span>
-        <span
-          aria-hidden="true"
-          className="text-[15px]"
-          style={{
-            color: hover ? "#D77757" : "#B4B4B4",
-            transform: `translateX(${hover ? 4 : 0}px)`,
-            transition: "transform 0.3s cubic-bezier(.34,1.56,.64,1), color 0.2s",
-          }}
-        >
-          →
-        </span>
-      </span>
+      )}
       <span
         aria-hidden="true"
         className="absolute right-3 bottom-0 h-px bg-[#EDEDED] transition-opacity duration-200"
@@ -418,8 +408,6 @@ function CategoryCard({
       <h3 className="mt-5 mb-0 font-jua leading-[1.05] font-normal tracking-[-0.01em]" style={{ fontSize: z.catFs }}>
         {category.name}
       </h3>
-      <p className="mt-1.5 mb-0 text-[15px] font-bold text-clawd-ink">{category.ko}</p>
-      <p className="mt-2.5 mb-0 text-[14px] leading-[1.6] text-ink-2">{category.desc}</p>
       <RoleCells roles={category.roles} play={play} on={on} cardIndex={index} />
       <ProjectList
         keys={category.projects}
@@ -433,7 +421,7 @@ function CategoryCard({
   );
 }
 
-// ==================== Projects: AI 활용도 트랙 · 카테고리 카드 3장 ====================
+// ==================== Projects: AI 활용도 트랙 · 카테고리 카드 3장 · Tools 카드 ====================
 export function Projects() {
   const [sectionRef, play] = usePlayOnReach<HTMLElement>();
   const [focus, setFocus] = useState(1);
@@ -477,6 +465,7 @@ export function Projects() {
             />
           ))}
         </div>
+        <ToolsCard play={play} size={{ ...z, stacked: !z.peek }} />
       </div>
     </section>
   );

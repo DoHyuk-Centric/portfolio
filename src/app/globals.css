@@ -146,11 +146,37 @@
     }
   }
 
+  /* 탭 내용: 누른 탭 쪽(--tx)에서 흐릿하게 미끄러져 들어와 또렷해진다. --tx는 탭 패널이 넘긴다 */
+  .tab-in {
+    animation: tab-in 0.7s var(--ease-expo) var(--rdelay, 0s) both;
+  }
+  @keyframes tab-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--tx, 0px));
+      filter: blur(6px);
+    }
+  }
+
+  /* 탭 내용이 나갈 때: 들어오는 쪽의 반대로 조금 밀리며 흐려진다 */
+  .tab-out {
+    animation: tab-out 0.18s ease-in both;
+  }
+  @keyframes tab-out {
+    to {
+      opacity: 0;
+      transform: translateX(calc(var(--tx, 0px) * -0.5));
+      filter: blur(4px);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .reveal {
       transition: none;
     }
-    .rise {
+    .rise,
+    .tab-out,
+    .tab-in {
       animation: none;
     }
   }
